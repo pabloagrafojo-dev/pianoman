@@ -1,0 +1,1533 @@
+{
+ "errores": 0,
+ "avisos": 210,
+ "puntuacion": 0,
+ "hallazgos": [
+  {
+   "archivo": "src\\renderer\\index.html",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 35,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 46,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 95,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 101,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 108,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 116,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 149,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 156,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\base.css",
+   "severidad": "AVISO",
+   "regla": "vidrio-gratuito",
+   "linea": 1,
+   "mensaje": "3 o más desenfoques de fondo: glassmorphism por defecto"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 21,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 41,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 43,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 59,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 61,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 68,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 72,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 75,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 86,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\hub.css",
+   "severidad": "AVISO",
+   "regla": "color-crudo",
+   "linea": 1,
+   "mensaje": "24 colores literales fuera de tokens: todo color debe salir de una variable"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\index.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 23,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 24,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 29,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 52,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 57,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 78,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 80,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 81,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 83,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 89,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 98,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 99,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 102,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 114,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 118,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 135,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 140,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 154,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 173,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 179,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 180,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 182,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 189,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 193,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 196,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "mayusculas-etiqueta",
+   "linea": 1,
+   "mensaje": "5 usos de mayúsculas: etiquetas 'eyebrow' por costumbre"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "secciones-apiladas",
+   "linea": 1,
+   "mensaje": "5 o más contenedores centrados de ancho máximo: la gramática 'todo apilado y centrado'"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\layout.css",
+   "severidad": "AVISO",
+   "regla": "vidrio-gratuito",
+   "linea": 1,
+   "mensaje": "3 o más desenfoques de fondo: glassmorphism por defecto"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 8,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 13,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 14,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 22,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 37,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 40,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 44,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 48,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 50,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 55,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 63,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 73,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 74,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 79,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 80,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 81,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 83,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 90,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 91,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 93,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 95,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 101,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 102,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 106,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 109,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 119,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 120,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 123,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 124,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 126,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 128,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 129,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 134,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 135,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 140,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 147,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 153,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 154,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 155,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 156,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "demasiadas-cajas",
+   "linea": 1,
+   "mensaje": "15 reglas definen contenedores con caja (borde/sombra + padding); agrupa con espacio, tono o tipografía"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "anima-layout",
+   "linea": 131,
+   "mensaje": "se anima una propiedad de layout; usa transform/opacity"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\modals.css",
+   "severidad": "AVISO",
+   "regla": "color-crudo",
+   "linea": 1,
+   "mensaje": "25 colores literales fuera de tokens: todo color debe salir de una variable"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 13,
+   "mensaje": "font-size 8.2px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 27,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 29,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 31,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 36,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 38,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 43,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 48,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 50,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 60,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 62,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 68,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 76,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 77,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 82,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 84,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 89,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 110,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 111,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 122,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 126,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 132,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 133,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 136,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 137,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 146,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 149,
+   "mensaje": "font-size 7px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 150,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 154,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 156,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "demasiadas-cajas",
+   "linea": 1,
+   "mensaje": "12 reglas definen contenedores con caja (borde/sombra + padding); agrupa con espacio, tono o tipografía"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "sombra-repetida",
+   "linea": 1,
+   "mensaje": "misma sombra en 6 sitios: 'var(--shadow-sm)'"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\score.css",
+   "severidad": "AVISO",
+   "regla": "color-crudo",
+   "linea": 1,
+   "mensaje": "43 colores literales fuera de tokens: todo color debe salir de una variable"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 6,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 19,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 27,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 28,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 29,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 44,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 49,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 59,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 63,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 72,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 73,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 79,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 81,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 86,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 93,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 99,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 106,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 110,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 111,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 112,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "demasiadas-cajas",
+   "linea": 1,
+   "mensaje": "12 reglas definen contenedores con caja (borde/sombra + padding); agrupa con espacio, tono o tipografía"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "sombra-repetida",
+   "linea": 1,
+   "mensaje": "misma sombra en 5 sitios: 'var(--shadow-sm)'"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\studio.css",
+   "severidad": "AVISO",
+   "regla": "color-crudo",
+   "linea": 1,
+   "mensaje": "28 colores literales fuera de tokens: todo color debe salir de una variable"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\tokens.css",
+   "severidad": "AVISO",
+   "regla": "degradado-violeta",
+   "linea": 145,
+   "mensaje": "degradado con #6e55b4 (violeta/índigo): el color por defecto de la IA"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\tokens.css",
+   "severidad": "AVISO",
+   "regla": "degradado-violeta",
+   "linea": 152,
+   "mensaje": "degradado con #8970d1 (violeta/índigo): el color por defecto de la IA"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 11,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 13,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 23,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 34,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 35,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 43,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 53,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 56,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 65,
+   "mensaje": "font-size 6.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 68,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 69,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 78,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 79,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 80,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 86,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 88,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 99,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 101,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 104,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 116,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 118,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 122,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 125,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 135,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 138,
+   "mensaje": "font-size 11.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 140,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 141,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 144,
+   "mensaje": "font-size 7.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 146,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 148,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 149,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 151,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 152,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 160,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 161,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 162,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 164,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 172,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 174,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 181,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 185,
+   "mensaje": "font-size 7px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 186,
+   "mensaje": "font-size 8px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 191,
+   "mensaje": "font-size 11px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 192,
+   "mensaje": "font-size 6.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 194,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 199,
+   "mensaje": "font-size 7px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 201,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 204,
+   "mensaje": "font-size 8.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 211,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 212,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 214,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 219,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 221,
+   "mensaje": "font-size 9.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 222,
+   "mensaje": "font-size 9px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 229,
+   "mensaje": "font-size 10px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "texto-minusculo",
+   "linea": 230,
+   "mensaje": "font-size 10.5px (<12px)"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "INFO",
+   "regla": "contraste",
+   "linea": 0,
+   "mensaje": "NO VERIFICADO: no se detectaron tokens de fondo/tinta para medir contraste"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "demasiadas-cajas",
+   "linea": 1,
+   "mensaje": "26 reglas definen contenedores con caja (borde/sombra + padding); agrupa con espacio, tono o tipografía"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "mayusculas-etiqueta",
+   "linea": 1,
+   "mensaje": "4 usos de mayúsculas: etiquetas 'eyebrow' por costumbre"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "vidrio-gratuito",
+   "linea": 1,
+   "mensaje": "3 o más desenfoques de fondo: glassmorphism por defecto"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "sombra-repetida",
+   "linea": 1,
+   "mensaje": "misma sombra en 8 sitios: 'var(--shadow-sm)'"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "anima-layout",
+   "linea": 38,
+   "mensaje": "se anima una propiedad de layout; usa transform/opacity"
+  },
+  {
+   "archivo": "src\\renderer\\styles\\views.css",
+   "severidad": "AVISO",
+   "regla": "color-crudo",
+   "linea": 1,
+   "mensaje": "14 colores literales fuera de tokens: todo color debe salir de una variable"
+  }
+ ]
+}

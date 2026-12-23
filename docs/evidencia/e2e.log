@@ -1,0 +1,22 @@
+(node:16080) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Inicio y proyecto demo visibles — 97 instrumentos. Piano Steinway D y GeneralUser GS
+✓ MCP: initialize, 19 herramientas, 5 recursos y autenticación 401
+✓ Ajustes: tema, acento y pestañas MIDI/MCP
+✓ Nuevo proyecto con compás 3/4, La menor, 96 BPM persistido
+✓ Teclado del PC: nota C4 activa y liberación correcta
+✓ Grabación en directo — 3 notas nuevas, cuantizadas a 1/16
+✓ Libro de partituras Aero: copiar/pegar trozos, lápiz, inspector, deshacer/rehacer y borrar
+✓ Añadir pista de cuerdas en clave de Fa y cambio de pista
+✓ MCP: edición idempotente, transporte y long-poll de eventos
+✓ Bloques/Loops, canal de golpes SFX y render WAV por MCP — peak 0.6179
+✓ Guion: alta/borrado de indicación y segunda canción
+✓ Biblioteca: filtro, taller de síntesis, duplicado y asignación a pista
+✓ Mezcla: efecto global y mute persistentes
+✓ Exportar MIDI, JSON, PDF de partitura y guion, WAV con señal y MP3
+✓ Importar MIDI por el flujo nativo (3 pistas creadas)
+✓ Puente MCP stdio responde initialize y tools/list
+✓ Persistencia tras reiniciar: proyecto, canciones, notas y mezcla
+✓ Sin errores no controlados en consola/renderer
+
+E2E OK · 18 comprobaciones · 6 exportaciones verificadas

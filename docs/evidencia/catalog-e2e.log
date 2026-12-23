@@ -1,0 +1,6 @@
+(node:13752) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Progreso de descarga visible
+✓ 269 instrumentos añadidos desde la URL.
+✓ SoundFont guardado (generaluser-gs-v1-471-f45b6b4a.sf2), 269 presets nuevos, temporales limpios y sin errores
+CATALOG E2E OK

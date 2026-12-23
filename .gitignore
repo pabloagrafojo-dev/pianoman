@@ -1,0 +1,12 @@
+node_modules/
+dist/
+release/
+artifacts/
+*.log
+!docs/evidencia/*.log
+.DS_Store
+Thumbs.db
+coverage/
+resources/soundfonts/*.part
+resources/soundfonts/*.tmp
+/PianoMan.exe

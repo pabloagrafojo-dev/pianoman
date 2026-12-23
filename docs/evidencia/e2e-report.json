@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "at": "2026-12-23T16:12:14.232Z",
+  "results": [
+    {
+      "name": "Inicio y proyecto demo visibles",
+      "extra": "97 instrumentos. Piano Steinway D y GeneralUser GS",
+      "at": "2026-12-23T16:11:43.732Z"
+    },
+    {
+      "name": "MCP: initialize, 19 herramientas, 5 recursos y autenticación 401",
+      "extra": "",
+      "at": "2026-12-23T16:11:43.754Z"
+    },
+    {
+      "name": "Ajustes: tema, acento y pestañas MIDI/MCP",
+      "extra": "",
+      "at": "2026-12-23T16:11:45.453Z"
+    },
+    {
+      "name": "Nuevo proyecto con compás 3/4, La menor, 96 BPM persistido",
+      "extra": "",
+      "at": "2026-12-23T16:11:46.659Z"
+    },
+    {
+      "name": "Teclado del PC: nota C4 activa y liberación correcta",
+      "extra": "",
+      "at": "2026-12-23T16:11:47.290Z"
+    },
+    {
+      "name": "Grabación en directo",
+      "extra": "3 notas nuevas, cuantizadas a 1/16",
+      "at": "2026-12-23T16:11:49.228Z"
+    },
+    {
+      "name": "Libro de partituras Aero: copiar/pegar trozos, lápiz, inspector, deshacer/rehacer y borrar",
+      "extra": "",
+      "at": "2026-12-23T16:11:53.862Z"
+    },
+    {
+      "name": "Añadir pista de cuerdas en clave de Fa y cambio de pista",
+      "extra": "",
+      "at": "2026-12-23T16:11:55.877Z"
+    },
+    {
+      "name": "MCP: edición idempotente, transporte y long-poll de eventos",
+      "extra": "",
+      "at": "2026-12-23T16:11:56.977Z"
+    },
+    {
+      "name": "Bloques/Loops, canal de golpes SFX y render WAV por MCP",
+      "extra": "peak 0.6179",
+      "at": "2026-12-23T16:11:58.630Z"
+    },
+    {
+      "name": "Guion: alta/borrado de indicación y segunda canción",
+      "extra": "",
+      "at": "2026-12-23T16:12:00.924Z"
+    },
+    {
+      "name": "Biblioteca: filtro, taller de síntesis, duplicado y asignación a pista",
+      "extra": "",
+      "at": "2026-12-23T16:12:04.574Z"
+    },
+    {
+      "name": "Mezcla: efecto global y mute persistentes",
+      "extra": "",
+      "at": "2026-12-23T16:12:06.170Z"
+    },
+    {
+      "name": "Exportar MIDI, JSON, PDF de partitura y guion, WAV con señal y MP3",
+      "extra": "",
+      "at": "2026-12-23T16:12:09.461Z"
+    },
+    {
+      "name": "Importar MIDI por el flujo nativo (3 pistas creadas)",
+      "extra": "",
+      "at": "2026-12-23T16:12:10.258Z"
+    },
+    {
+      "name": "Puente MCP stdio responde initialize y tools/list",
+      "extra": "",
+      "at": "2026-12-23T16:12:10.315Z"
+    },
+    {
+      "name": "Persistencia tras reiniciar: proyecto, canciones, notas y mezcla",
+      "extra": "",
+      "at": "2026-12-23T16:12:14.232Z"
+    },
+    {
+      "name": "Sin errores no controlados en consola/renderer",
+      "extra": "",
+      "at": "2026-12-23T16:12:14.232Z"
+    }
+  ],
+  "exports": {
+    "export-midi": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\concierto.mid",
+      "bytes": 222
+    },
+    "export-project-json": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\proyecto.json",
+      "bytes": 5973
+    },
+    "score-pdf": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\partitura.pdf",
+      "bytes": 83666
+    },
+    "script-pdf": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\guion.pdf",
+      "bytes": 94793
+    },
+    "export-wav": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\concierto.wav",
+      "bytes": 4672364,
+      "meta": {
+        "bytes": 4672364,
+        "channels": 2,
+        "sampleRate": 48000,
+        "bits": 16,
+        "dataSize": 4672320,
+        "peak": 17585
+      }
+    },
+    "export-mp3": {
+      "filePath": "<repo>\\artifacts\\e2e-output\\concierto.mp3",
+      "bytes": 584640,
+      "meta": {
+        "header": "fffbb4"
+      }
+    }
+  },
+  "uncaught": []
+}

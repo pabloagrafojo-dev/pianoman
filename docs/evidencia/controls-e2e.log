@@ -1,0 +1,11 @@
+(node:32580) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Proyecto nuevo: Piano Steinway D por defecto y selector agrupado por familias Teclados, Cuerdas frotadas, Guitarras y pulsadas, Bajos, Vientos madera, Vientos metal, Percusión, Voces, Sintetizadores, Efectos
+✓ Tecla C4 con ratón: suena, marca nota activa y se libera 0.10/0.10
+✓ Tecla E4 activada con Enter: suena sin disparar el transporte
+✓ Botón Pedal: alterna, sostiene la nota C4 y la libera
+✓ Volumen de la pista del piano: teclado, clic de ratón, porcentaje y persistencia 0.86 → 0.84 → 0.33
+✓ Pista nueva: Piano Steinway D por defecto; listado en 10 familias
+✓ Botón Escuchar prueba de Piano Steinway D: reproduce audio 0.21/0.25
+✓ Biblioteca: Orquesta cuerda por cuerda, Coro SATB y familias sin mezclar
+CONTROLS E2E OK

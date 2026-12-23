@@ -1,0 +1,9 @@
+(node:26772) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ partitura: frame medio 7.1 ms · p95 7.1 ms · máx 55.5 ms · longtasks 1
+✓ bloques: frame medio 7.2 ms · p95 7.1 ms · máx 118 ms · longtasks 0
+✓ estudio: frame medio 7 ms · p95 7 ms · máx 13.8 ms · longtasks 0
+✓ Partitura 1920: contenedor 1640px · libro 1358px · SVG 671px alto · páginas 666px/82 notas, 666px/83 notas
+✓ Partitura 2560: contenedor 2290px · libro 2008px · SVG 730px alto · páginas 991px/82 notas, 991px/83 notas
+{"uiFluid":true,"partituraPerf":{"frames":557,"avgMs":7.1,"p95Ms":7.1,"maxMs":55.5,"longTasks":[60]},"bloquesPerf":{"frames":1074,"avgMs":7.2,"p95Ms":7.1,"maxMs":118,"longTasks":[]},"estudioPerf":{"frames":1687,"avgMs":7,"p95Ms":7,"maxMs":13.8,"longTasks":[]},"score2560":{"innerWidth":2560,"screenWidth":2560,"score":{"width":2290,"height":1071},"book":{"width":2008,"height":1014},"svg":{"width":954,"height":730},"pages":[{"width":991,"notes":82},{"width":991,"notes":83}]}}
+UI / FLUIDEZ E2E OK

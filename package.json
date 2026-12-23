@@ -1,0 +1,104 @@
+{
+  "name": "piano-man",
+  "productName": "PianoMan",
+  "version": "1.2.0",
+  "description": "Estudio MIDI, biblioteca de instrumentos, partituras editables y dirección musical con MCP.",
+  "private": true,
+  "author": "Pablo · PianoMan",
+  "license": "MIT",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:renderer": "vite build",
+    "build:main": "node scripts/build-main.mjs",
+    "build": "npm run build:renderer && npm run build:main",
+    "start": "electron .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e.mjs",
+    "pack": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
+    "adm-zip": "0.5.16",
+    "lucide-react": "0.468.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "0.5.7",
+    "@types/node": "22.18.0",
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "@vitejs/plugin-react": "5.0.2",
+    "electron": "38.2.0",
+    "electron-builder": "26.0.12",
+    "esbuild": "0.25.9",
+    "playwright-core": "1.55.0",
+    "typescript": "5.9.2",
+    "vite": "7.1.3",
+    "vitest": "3.2.4"
+  },
+  "build": {
+    "appId": "com.pianoman.aerostudio",
+    "productName": "PianoMan",
+    "copyright": "Copyright © 2026 Pablo · PianoMan",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/soundfonts",
+        "to": "soundfonts"
+      },
+      {
+        "from": "resources/mcp-bridge.cjs",
+        "to": "mcp-bridge.cjs"
+      },
+      {
+        "from": "resources/licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PianoMan",
+      "artifactName": "PianoMan-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PianoMan-Portable-${version}.${ext}"
+    }
+  }
+}

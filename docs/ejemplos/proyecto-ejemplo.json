@@ -1,0 +1,152 @@
+{
+  "format": "pianoman-project",
+  "version": "1.0.2",
+  "exportedAt": "2026-12-23T13:14:16.528Z",
+  "project": {
+    "id": "proj_74e86b60e66b",
+    "name": "Concierto de prueba",
+    "description": "Sala de cámara · diciembre",
+    "songs": [
+      {
+        "id": "song_7561a5ed609a",
+        "title": "Concierto de prueba",
+        "composer": "PianoMan",
+        "description": "",
+        "bpm": 96,
+        "timeSignature": {
+          "numerator": 3,
+          "denominator": 4
+        },
+        "keySignature": {
+          "fifths": 0,
+          "mode": "minor"
+        },
+        "measures": 11,
+        "tracks": [
+          {
+            "id": "track_5dd1bc6f0488",
+            "name": "Piano Steinway D",
+            "instrumentId": "inst_c90cbb774dd0",
+            "color": "#0b6f79",
+            "clef": "treble",
+            "volume": 0.82,
+            "pan": 0,
+            "muted": false,
+            "solo": false,
+            "reverbSend": 0.35,
+            "delaySend": 0.12,
+            "chorusSend": 0.18,
+            "notes": [
+              {
+                "id": "n_5fa30093ea5b",
+                "pitch": 60,
+                "startBeat": 0.25,
+                "durationBeats": 0.5,
+                "velocity": 99
+              },
+              {
+                "id": "n_6c13499797c0",
+                "pitch": 62,
+                "startBeat": 1,
+                "durationBeats": 0.5,
+                "velocity": 99
+              },
+              {
+                "id": "n_22e76a12d4b8",
+                "pitch": 64,
+                "startBeat": 1.5,
+                "durationBeats": 0.5,
+                "velocity": 99
+              },
+              {
+                "id": "n_5c5d2b2bac1f",
+                "pitch": 88,
+                "startBeat": 3.25,
+                "durationBeats": 1,
+                "velocity": 96
+              }
+            ]
+          },
+          {
+            "id": "track_2b4ecb104db7",
+            "name": "Cuerdas",
+            "instrumentId": "sf2.generaluser.strings-slow",
+            "color": "#d0522d",
+            "clef": "bass",
+            "volume": 0.82,
+            "pan": 0,
+            "muted": false,
+            "solo": false,
+            "reverbSend": 0.35,
+            "delaySend": 0.12,
+            "chorusSend": 0.18,
+            "notes": []
+          }
+        ],
+        "cues": [],
+        "fx": {
+          "reverbTime": 2.4,
+          "reverbMix": 0.42,
+          "delayTime": 0.34,
+          "delayFeedback": 0.28,
+          "delayMix": 0.14,
+          "chorusRate": 0.7,
+          "chorusDepth": 0.45,
+          "chorusMix": 0.2
+        },
+        "audioTrack": null,
+        "createdAt": "2026-12-23T13:13:59.378Z",
+        "updatedAt": "2026-12-23T13:14:15.549Z"
+      },
+      {
+        "id": "song_9d33e9b9cbc2",
+        "title": "Segunda parte",
+        "composer": "",
+        "description": "",
+        "bpm": 96,
+        "timeSignature": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "keySignature": {
+          "fifths": 0,
+          "mode": "minor"
+        },
+        "measures": 8,
+        "tracks": [
+          {
+            "id": "track_a11255410c33",
+            "name": "Piano Steinway D",
+            "instrumentId": "sf2.steinway.grand",
+            "color": "#0b6f79",
+            "clef": "treble",
+            "volume": 0.82,
+            "pan": 0,
+            "muted": false,
+            "solo": false,
+            "reverbSend": 0.35,
+            "delaySend": 0.12,
+            "chorusSend": 0.18,
+            "notes": []
+          }
+        ],
+        "cues": [],
+        "fx": {
+          "reverbTime": 2.4,
+          "reverbMix": 0.24,
+          "delayTime": 0.34,
+          "delayFeedback": 0.28,
+          "delayMix": 0.14,
+          "chorusRate": 0.7,
+          "chorusDepth": 0.45,
+          "chorusMix": 0.2
+        },
+        "audioTrack": null,
+        "createdAt": "2026-12-23T13:14:10.127Z",
+        "updatedAt": "2026-12-23T13:14:10.127Z"
+      }
+    ],
+    "createdAt": "2026-12-23T13:13:59.378Z",
+    "updatedAt": "2026-12-23T13:14:15.549Z"
+  }
+}

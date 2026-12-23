@@ -1,0 +1,278 @@
+/**
+ * Biblioteca de efectos aplicables a pistas y a bloques/loops individuales.
+ * Cada preset define parámetros reales de DSP procesados por Web Audio
+ * tanto en directo como en el render offline a WAV/MP3.
+ */
+
+export interface FxPreset {
+  id: string;
+  name: string;
+  category: 'Espacio' | 'Color' | 'Dinámica' | 'Atmósfera';
+  description: string;
+  color: string;
+  /** Filtro paso-alto en Hz (0 = desactivado). */
+  highpassHz: number;
+  /** Filtro paso-bajo en Hz (20000 = abierto). */
+  lowpassHz: number;
+  /** Realce/atenuación de agudos/medios (peaking/shelf) en dB. */
+  presenceDb: number;
+  presenceHz: number;
+  /** Realce/atenuación de graves (lowshelf) en dB. */
+  lowShelfDb: number;
+  /** Saturación / calidez armónica (0..1). */
+  drive: number;
+  /** Multiplicadores / sumas de envío a los buses globales de la canción. */
+  reverbBoost: number;
+  delayBoost: number;
+  chorusBoost: number;
+  /** Compensación de ganancia para igualar sonoridad. */
+  outputGain: number;
+}
+
+export const FX_LIBRARY: FxPreset[] = [
+  {
+    id: 'fx.clean',
+    name: 'Limpio · Directo',
+    category: 'Dinámica',
+    description: 'Sin coloración añadida; respeta tal cual los envíos del mezclador.',
+    color: '#526872',
+    highpassHz: 0,
+    lowpassHz: 20000,
+    presenceDb: 0,
+    presenceHz: 3200,
+    lowShelfDb: 0,
+    drive: 0,
+    reverbBoost: 0,
+    delayBoost: 0,
+    chorusBoost: 0,
+    outputGain: 1,
+  },
+  {
+    id: 'fx.concert-hall',
+    name: 'Sala Sinfónica',
+    category: 'Espacio',
+    description: 'Espacio de auditorio clásico con cola rica y agudos sedosos para orquesta.',
+    color: '#0b6f79',
+    highpassHz: 45,
+    lowpassHz: 14500,
+    presenceDb: 1.5,
+    presenceHz: 3600,
+    lowShelfDb: 1.2,
+    drive: 0,
+    reverbBoost: 0.45,
+    delayBoost: 0.04,
+    chorusBoost: 0.08,
+    outputGain: 1.02,
+  },
+  {
+    id: 'fx.cathedral',
+    name: 'Catedral Épica',
+    category: 'Espacio',
+    description: 'Reverberación monumental y aire cristalino: ideal para coros SATB y órgano.',
+    color: '#6346a6',
+    highpassHz: 70,
+    lowpassHz: 13500,
+    presenceDb: 2.2,
+    presenceHz: 4200,
+    lowShelfDb: 1.5,
+    drive: 0,
+    reverbBoost: 0.78,
+    delayBoost: 0.14,
+    chorusBoost: 0.22,
+    outputGain: 0.98,
+  },
+  {
+    id: 'fx.intimate-chamber',
+    name: 'Cámara Íntima',
+    category: 'Espacio',
+    description: 'Acústica cercana de madera con gran nitidez para cuartetos de cuerda y piano.',
+    color: '#2d7a75',
+    highpassHz: 55,
+    lowpassHz: 15500,
+    presenceDb: 1.8,
+    presenceHz: 2800,
+    lowShelfDb: 0.5,
+    drive: 0,
+    reverbBoost: 0.18,
+    delayBoost: 0,
+    chorusBoost: 0.04,
+    outputGain: 1.04,
+  },
+  {
+    id: 'fx.warm-tape',
+    name: 'Cinta Analógica',
+    category: 'Color',
+    description: 'Saturación suave de cinta magnética, graves redondos y agudos aterciopelados.',
+    color: '#a86a16',
+    highpassHz: 40,
+    lowpassHz: 7800,
+    presenceDb: -0.8,
+    presenceHz: 3500,
+    lowShelfDb: 2.8,
+    drive: 0.22,
+    reverbBoost: 0.12,
+    delayBoost: 0.08,
+    chorusBoost: 0.14,
+    outputGain: 0.96,
+  },
+  {
+    id: 'fx.cinematic-echo',
+    name: 'Eco Cinematográfico',
+    category: 'Atmósfera',
+    description: 'Repeticiones envolventes con profundidad de banda sonora para solos y arpas.',
+    color: '#2556a6',
+    highpassHz: 80,
+    lowpassHz: 11500,
+    presenceDb: 1,
+    presenceHz: 3000,
+    lowShelfDb: 0,
+    drive: 0,
+    reverbBoost: 0.42,
+    delayBoost: 0.56,
+    chorusBoost: 0.15,
+    outputGain: 0.98,
+  },
+  {
+    id: 'fx.wide-ensemble',
+    name: 'Ensanche Orquestal',
+    category: 'Atmósfera',
+    description: 'Chorus sedoso y apertura estéreo que convierte un solista en sección amplia.',
+    color: '#4a67b1',
+    highpassHz: 50,
+    lowpassHz: 15000,
+    presenceDb: 1.2,
+    presenceHz: 4000,
+    lowShelfDb: 0.8,
+    drive: 0,
+    reverbBoost: 0.34,
+    delayBoost: 0.06,
+    chorusBoost: 0.58,
+    outputGain: 1.02,
+  },
+  {
+    id: 'fx.lofi-felt',
+    name: 'Piano Fieltro · Lo-Fi',
+    category: 'Color',
+    description: 'Filtro paso-bajo cálido a 2.5 kHz que recrea el fieltro íntimo y nostálgico.',
+    color: '#8a5a2b',
+    highpassHz: 60,
+    lowpassHz: 2500,
+    presenceDb: -1.5,
+    presenceHz: 2200,
+    lowShelfDb: 2.2,
+    drive: 0.14,
+    reverbBoost: 0.24,
+    delayBoost: 0.06,
+    chorusBoost: 0.12,
+    outputGain: 1.12,
+  },
+  {
+    id: 'fx.orchestral-air',
+    name: 'Brillo y Aire',
+    category: 'Color',
+    description: 'Limpia el barro en graves y añade presencia cristalina a violines, flautas y sopranos.',
+    color: '#0e858f',
+    highpassHz: 115,
+    lowpassHz: 18500,
+    presenceDb: 3.4,
+    presenceHz: 4800,
+    lowShelfDb: -1.2,
+    drive: 0,
+    reverbBoost: 0.22,
+    delayBoost: 0,
+    chorusBoost: 0.08,
+    outputGain: 1.03,
+  },
+  {
+    id: 'fx.sub-weight',
+    name: 'Peso Grave · Contrabajo',
+    category: 'Dinámica',
+    description: 'Refuerza los graves profundos para chelos, contrabajos, tubas y bombos.',
+    color: '#4d3b8a',
+    highpassHz: 28,
+    lowpassHz: 4800,
+    presenceDb: -1,
+    presenceHz: 2400,
+    lowShelfDb: 4.6,
+    drive: 0.08,
+    reverbBoost: 0.12,
+    delayBoost: 0,
+    chorusBoost: 0,
+    outputGain: 1.05,
+  },
+  {
+    id: 'fx.telephone-radio',
+    name: 'Radio Vintage',
+    category: 'Color',
+    description: 'Filtro paso-banda nostálgico con un grano leve para intros y contrastes.',
+    color: '#94600b',
+    highpassHz: 420,
+    lowpassHz: 3100,
+    presenceDb: 3.5,
+    presenceHz: 1400,
+    lowShelfDb: -6,
+    drive: 0.34,
+    reverbBoost: 0.06,
+    delayBoost: 0.1,
+    chorusBoost: 0,
+    outputGain: 1.18,
+  },
+  {
+    id: 'fx.overdrive-lead',
+    name: 'Saturación · Drive',
+    category: 'Color',
+    description: 'Calor armónico y mordiente para metales épicos, guitarras y leads de sinte.',
+    color: '#b5482d',
+    highpassHz: 75,
+    lowpassHz: 7200,
+    presenceDb: 2.5,
+    presenceHz: 2600,
+    lowShelfDb: 1.5,
+    drive: 0.56,
+    reverbBoost: 0.15,
+    delayBoost: 0.16,
+    chorusBoost: 0.05,
+    outputGain: 0.86,
+  },
+  {
+    id: 'fx.ethereal-shimmer',
+    name: 'Bruma Etérea',
+    category: 'Atmósfera',
+    description: 'Nube envolvente de reverb, chorus y eco para paisajes sonoros y coros suspendidos.',
+    color: '#7c4da0',
+    highpassHz: 130,
+    lowpassHz: 12000,
+    presenceDb: 2,
+    presenceHz: 5200,
+    lowShelfDb: -1,
+    drive: 0,
+    reverbBoost: 0.84,
+    delayBoost: 0.44,
+    chorusBoost: 0.62,
+    outputGain: 0.94,
+  },
+  {
+    id: 'fx.dry-punch',
+    name: 'Golpe Seco · Punch',
+    category: 'Dinámica',
+    description: 'Ataque inmediato y definición en medios para pizzicato, spiccato y golpes.',
+    color: '#c05633',
+    highpassHz: 50,
+    lowpassHz: 16000,
+    presenceDb: 3,
+    presenceHz: 2900,
+    lowShelfDb: 2.2,
+    drive: 0.12,
+    reverbBoost: -0.35,
+    delayBoost: -0.2,
+    chorusBoost: -0.2,
+    outputGain: 1.08,
+  },
+];
+
+export const FX_PRESET_MAP = new Map(FX_LIBRARY.map((preset) => [preset.id, preset]));
+
+export function getFxPreset(id: string | null | undefined): FxPreset | undefined {
+  if (!id) return undefined;
+  return FX_PRESET_MAP.get(id);
+}

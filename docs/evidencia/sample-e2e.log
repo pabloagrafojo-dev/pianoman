@@ -1,0 +1,7 @@
+(node:30752) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ Muestra WAV importada, copiada a datos y afinada a A4 (rootKey 69)
+✓ Muestra decodificada y reproducida con Web Audio sin errores
+✓ Muestra asignada a la pista activa
+✓ Audio de acompañamiento importado y asociado a la canción
+{"sampleAudio":true,"bytes":10038764,"peak":10634,"rms":2006,"errors":[]}

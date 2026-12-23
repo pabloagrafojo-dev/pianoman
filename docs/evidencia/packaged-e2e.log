@@ -1,0 +1,7 @@
+(node:27996) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✓ App empaquetada abre el inicio con recursos y banco incluidos
+✓ Proyecto demo abierto; banco y SoundFont cargados desde resources
+✓ Transporte y motor de audio funcionando en la app empaquetada 001 / 03
+✓ MCP activo dentro de la app empaquetada (get_live_state → Marea baja)
+PACKAGED E2E OK
