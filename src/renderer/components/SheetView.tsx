@@ -39,8 +39,10 @@ interface SheetViewProps {
   onNotePointerDown?: (noteId: string, event: ReactPointerEvent<SVGGElement>) => void;
   onBackgroundClick?: (info: StaffClickInfo) => void;
   onMeasureClick?: (barNumber: number, shiftKey: boolean) => void;
-  /** Arrastre con el ratón sobre la franja de compases: selecciona de un compás a otro. */
+  /** Arrastre con el ratón sobre la franja de compases o pentagramas: selecciona de un compás a otro. */
   onMeasureRange?: (fromBar: number, toBar: number) => void;
+  /** Permite seleccionar compases y filas arrastrando directamente sobre el cuerpo del pentagrama. */
+  dragSelectEnabled?: boolean;
 }
 
 function NoteGlyph({
@@ -145,8 +147,15 @@ function NoteGlyph({
 
 /** Compás donde empezó el arrastre de selección (compartido entre las páginas del libro). */
 let measureDragAnchor: number | null = null;
+let measureDragMoved = false;
+let suppressBackgroundClickUntil = 0;
+
 function clearMeasureDrag(): void {
+  if (measureDragMoved) {
+    suppressBackgroundClickUntil = Date.now() + 140;
+  }
   measureDragAnchor = null;
+  measureDragMoved = false;
 }
 
 function StaffRowDecor({
@@ -162,8 +171,10 @@ function StaffRowDecor({
   selectedRange?: { startBar: number; endBar: number } | null;
   dropTargetMode?: 'paste' | 'move' | null;
   onMeasureClick?: (barNumber: number, shiftKey: boolean) => void;
-  /** Arrastre con el ratón sobre la franja de compases: selecciona de un compás a otro. */
+  /** Arrastre con el ratón sobre la franja de compases o pentagramas: selecciona de un compás a otro. */
   onMeasureRange?: (fromBar: number, toBar: number) => void;
+  /** Permite seleccionar compases y filas arrastrando directamente sobre el cuerpo del pentagrama. */
+  dragSelectEnabled?: boolean;
 }) {
   const row = model.rows[rowIndex];
   const lastMeasure = row.measures[row.measures.length - 1];
@@ -215,11 +226,14 @@ function StaffRowDecor({
             ? {
                 onPointerDown: (event: ReactPointerEvent<SVGElement>) => {
                   if (event.button !== 0 || event.shiftKey) return;
+                  event.stopPropagation();
                   measureDragAnchor = barNumber;
+                  measureDragMoved = false;
                   window.addEventListener('pointerup', clearMeasureDrag, { once: true });
                 },
                 onPointerEnter: (event: ReactPointerEvent<SVGElement>) => {
                   if (measureDragAnchor === null || event.buttons !== 1 || barNumber === measureDragAnchor) return;
+                  measureDragMoved = true;
                   onMeasureRange(measureDragAnchor, barNumber);
                 },
               }
@@ -324,6 +338,7 @@ export function SheetView({
   onBackgroundClick,
   onMeasureClick,
   onMeasureRange,
+  dragSelectEnabled = false,
 }: SheetViewProps) {
   const model = useMemo<SheetModel>(
     () =>
@@ -382,16 +397,46 @@ export function SheetView({
     return out;
   }, [fxHits, timeSignature, model]);
 
+  const hitTestPoint = (svg: SVGSVGElement, clientX: number, clientY: number) => {
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const px = ((clientX - rect.left) / rect.width) * model.width;
+    const py = ((clientY - rect.top) / rect.height) * model.height;
+    const row = model.rows.find((r) => py >= r.y && py < r.y + model.rowHeight);
+    if (!row) return null;
+    const measure = row.measures.find((m) => px >= m.x && px <= m.x + m.width);
+    if (!measure) return null;
+    return { px, py, row, measure };
+  };
+
+  const handleSvgPointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (!interactive || !dragSelectEnabled || !onMeasureRange || dropTargetMode) return;
+    if (event.button !== 0 || event.shiftKey) return;
+    const hit = hitTestPoint(event.currentTarget, event.clientX, event.clientY);
+    if (!hit) return;
+    measureDragAnchor = hit.measure.index + 1;
+    measureDragMoved = false;
+    window.addEventListener('pointerup', clearMeasureDrag, { once: true });
+  };
+
+  const handleSvgPointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    if (!interactive || !onMeasureRange || dropTargetMode) return;
+    if (measureDragAnchor === null || event.buttons !== 1) return;
+    const hit = hitTestPoint(event.currentTarget, event.clientX, event.clientY);
+    if (!hit) return;
+    const barNumber = hit.measure.index + 1;
+    if (barNumber !== measureDragAnchor || measureDragMoved) {
+      measureDragMoved = true;
+      onMeasureRange(measureDragAnchor, barNumber);
+    }
+  };
+
   const handleBackgroundClick = (event: ReactMouseEvent<SVGSVGElement>) => {
     if (!interactive || !onBackgroundClick) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const px = ((event.clientX - rect.left) / rect.width) * model.width;
-    const py = ((event.clientY - rect.top) / rect.height) * model.height;
-    const row = model.rows.find((r) => py >= r.y && py < r.y + model.rowHeight);
-    if (!row) return;
-    const measure = row.measures.find((m) => px >= m.x && px <= m.x + m.width);
-    if (!measure) return;
+    if (Date.now() < suppressBackgroundClickUntil) return;
+    const hit = hitTestPoint(event.currentTarget, event.clientX, event.clientY);
+    if (!hit) return;
+    const { px, py, row, measure } = hit;
     const barLen = beatsPerBar(timeSignature);
     const localBeat = Math.min(barLen, Math.max(0, ((px - measure.noteStartX) / measure.noteAreaWidth) * barLen));
     const baseStep = clef === 'treble' ? 37 : 25;
@@ -403,12 +448,14 @@ export function SheetView({
 
   return (
     <svg
-      className={`sheet-svg ${interactive ? 'sheet-interactive' : ''} ${className}`}
+      className={`sheet-svg ${interactive ? 'sheet-interactive' : ''} ${dragSelectEnabled && !dropTargetMode ? 'is-drag-select' : ''} ${className}`}
       viewBox={`0 0 ${model.width} ${model.height}`}
       width="100%"
       height={model.height}
       role={interactive ? 'group' : 'img'}
       aria-label={ariaLabel}
+      onPointerDown={interactive ? handleSvgPointerDown : undefined}
+      onPointerMove={interactive ? handleSvgPointerMove : undefined}
       onClick={interactive ? handleBackgroundClick : undefined}
       data-testid="sheet-svg"
     >
@@ -471,19 +518,20 @@ export function SheetView({
                 )}
               </>
             )}
-            {row.measures
-              .filter((m) => model.emptyMeasures.includes(m.index))
-              .map((measure) => (
-                <rect
-                  key={`rest-${measure.index}`}
-                  x={measure.noteStartX + measure.noteAreaWidth * 0.44}
-                  y={row.staffTop + row.lineGap}
-                  width={10 * model.zoom}
-                  height={row.lineGap * 0.55}
-                  rx={1}
-                  fill="var(--ink-3)"
-                />
-              ))}
+            {notes.length > 0 &&
+              row.measures
+                .filter((m) => model.emptyMeasures.includes(m.index))
+                .map((measure) => (
+                  <rect
+                    key={`rest-${measure.index}`}
+                    x={measure.noteStartX + measure.noteAreaWidth * 0.44}
+                    y={row.staffTop + row.lineGap}
+                    width={10 * model.zoom}
+                    height={row.lineGap * 0.55}
+                    rx={1}
+                    fill="var(--ink-3)"
+                  />
+                ))}
           </g>
         );
       })}

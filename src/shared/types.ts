@@ -546,6 +546,9 @@ export interface LiveSnapshot {
   lastMidiEvent?: LastMidiEventInfo | null;
   midiLearnActive?: boolean;
   punchIn?: PunchInState | null;
+  /** Cuenta atrás activa antes de empezar a grabar (p. ej. 3, 2, 1; null si no hay cuenta atrás). */
+  countInBeat?: number | null;
+  countInTotal?: number;
   updatedAt: number;
 }
 

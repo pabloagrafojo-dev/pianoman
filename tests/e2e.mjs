@@ -186,13 +186,17 @@ async function main() {
     'manage_clips',
     'add_fx_hit',
     'render_audio_mix',
+    'add_chords',
+    'delete_notes_range',
+    'create_song',
+    'apply_orchestra_template',
   ]) {
     assert.ok(names.includes(required), `tool ${required}`);
   }
-  assert.equal(toolList.tools.length, 19);
+  assert.equal(toolList.tools.length, 23);
   const resources = await mcpRpc('resources/list');
   assert.equal(resources.resources.length, 5);
-  step('MCP: initialize, 19 herramientas, 5 recursos y autenticación 401');
+  step('MCP: initialize, 23 herramientas, 5 recursos y autenticación 401');
 
   // 2. Ajustes de apariencia
   await page.locator('.hub-top-actions').getByRole('button', { name: /Ajustes/ }).click();
@@ -315,6 +319,14 @@ async function main() {
   await page.keyboard.press('Control+z');
   await sleep(250);
   assert.equal((await tool('get_score')).tracks[0].notes.length, countBeforeCopy, 'Ctrl+Z deshace el pegado de trozo');
+
+  // Probar Start con cuenta atrás de 3 (metrónomo) y parada limpia
+  await page.locator('[data-testid="score-start-btn"]').click();
+  await page.waitForSelector('[data-testid="score-countin-overlay"]', { timeout: 6000 });
+  await page.screenshot({ path: path.join(shotsDir, '03e-cuenta-atras.png') });
+  await page.locator('[data-testid="score-start-btn"]').click();
+  await sleep(250);
+  assert.equal(await page.locator('[data-testid="score-countin-overlay"]').count(), 0, 'cuenta atrás cancelada limpiamente');
 
   // Abrir Piano roll bajo demanda y verificar edición fina de nota
   await page.locator('.score-aero-bar').getByRole('button', { name: /Roll/ }).click();
@@ -454,8 +466,33 @@ async function main() {
   assert.ok(clipRes.clip?.id, 'bloque colocado por MCP');
   const hitRes = await tool('add_fx_hit', { sfxId: 'sfx.sub-boom', startBeat: 3, durationBeats: 2, velocity: 112 });
   assert.ok(hitRes.hit?.id, 'golpe SFX colocado por MCP');
+
+  // Flujo IA compositora: escribir acordes por cifrado + cuerdas por nombre de nota + limpiar rango
+  const chordsTrack = await tool('create_track', { name: 'Acordes IA', instrumentId: 'sf2.steinway.grand', clef: 'bass' });
+  assert.ok(chordsTrack.track?.id, 'pista de acordes creada por MCP');
+  const chordsRes = await tool('add_chords', {
+    trackId: chordsTrack.track.id,
+    chords: [
+      { chord: 'Am', startBeat: 0, durationBeats: 3, octave: 3, voicing: 'open' },
+      { chord: 'Fmaj7', startBeat: 3, durationBeats: 3, octave: 3, voicing: 'open' },
+    ],
+  });
+  assert.equal(chordsRes.chordCount, 2, '2 acordes escritos por MCP');
+  assert.ok(chordsRes.addedCount >= 7, 'notas de acordes generadas');
+  const namedBatch = await tool('add_notes_batch', {
+    trackId: chordsTrack.track.id,
+    notes: [
+      { note: 'E4', startBeat: 6, durationBeats: 1.5, velocity: 88 },
+      { note: 'A4', startBeat: 7.5, durationBeats: 1.5, velocity: 92 },
+    ],
+  });
+  assert.equal(namedBatch.addedCount, 2, 'notas por nombre añadidas por MCP');
+  const delRange = await tool('delete_notes_range', { trackId: chordsTrack.track.id, startBar: 3, endBar: 3 });
+  assert.equal(delRange.removedCount, 2, 'delete_notes_range borra el compás 3');
+
   const brief = await tool('get_orchestra_brief');
   assert.ok(brief.clips.length >= 1 && brief.fxHitsChannel.length >= 1, 'dossier orquesta completo');
+  assert.ok(Array.isArray(brief.harmonicOverview) && brief.harmonicOverview.length >= 1, 'resumen armónico por compás para IA');
   const renderRes = await tool('render_audio_mix', { format: 'wav', startBar: 1, endBar: 4 });
   assert.equal(renderRes.ok, true, 'render_audio_mix ok');
   assert.ok(renderRes.path && renderRes.durationSeconds > 1 && renderRes.peak > 0.001, 'audio WAV real renderizado para IA');

@@ -26,7 +26,9 @@ import { songStats } from '../shared/music';
 import { effectiveTrackNotes } from '../shared/clips';
 import { FX_LIBRARY } from '../shared/fxLibrary';
 import { SFX_LIBRARY } from '../shared/sfxLibrary';
-import { ORCHESTRA_TEMPLATES } from '../shared/orchestra';
+import { ORCHESTRA_TEMPLATES, resolveTemplateInstrument } from '../shared/orchestra';
+import { buildChordNotes, parseNoteName, summarizeSongByBar, type ChordVoicing } from '../shared/chords';
+import { getDefaultInstrument, newSongIds, newTrackId } from '../shared/factory';
 
 export interface McpHost {
   getWorkspace(): Workspace;
@@ -473,6 +475,7 @@ function orchestraBriefPayload(ws: Workspace, args: JsonObject): JsonObject {
     availableFxPresets: FX_LIBRARY.map((fx) => ({ id: fx.id, name: fx.name, category: fx.category })),
     availableSfxHits: SFX_LIBRARY.map((s) => ({ id: s.id, name: s.name, category: s.category, defaultDurationBeats: s.defaultDurationBeats })),
     orchestraTemplates: ORCHESTRA_TEMPLATES.map((t) => ({ id: t.id, name: t.name, tracks: t.tracks.map((tr) => tr.name) })),
+    harmonicOverview: summarizeSongByBar(song),
   };
 }
 
@@ -563,7 +566,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'add_note',
     title: 'Añadir nota',
-    description: 'Añade una nota a una pista de la canción indicada (por defecto, el contexto activo). Es idempotente si envías noteId y ya existe. Los tiempos se expresan en pulsos de negra (4/4: 4 por compás).',
+    description: 'Añade una nota a una pista de la canción indicada (por defecto, el contexto activo). Puedes pasar pitch MIDI (0–127) o note por nombre ("C4", "F#3", "Bb4"). Es idempotente si envías noteId y ya existe.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -571,12 +574,13 @@ const TOOL_DEFINITIONS = [
         songId: { type: 'string' },
         trackId: { type: 'string' },
         noteId: { type: 'string', description: 'Opcional; permite reintentos idempotentes.' },
-        pitch: { type: 'integer', minimum: 0, maximum: 127, description: 'Altura MIDI (C4 = 60).' },
+        pitch: { type: 'integer', minimum: 0, maximum: 127, description: 'Altura MIDI (C4 = 60). Opcional si indicas note.' },
+        note: { type: 'string', description: 'Nombre de nota opcional (p. ej. "C4", "D#4", "Bb3", "Re4") en lugar de pitch.' },
         startBeat: { type: 'number', minimum: 0, maximum: 16384 },
         durationBeats: { type: 'number', minimum: 0.01, maximum: 1024 },
         velocity: { type: 'integer', minimum: 1, maximum: 127, description: 'Por defecto 96.' },
       },
-      required: ['pitch', 'startBeat', 'durationBeats'],
+      required: ['startBeat', 'durationBeats'],
       additionalProperties: false,
     },
   },
@@ -683,13 +687,15 @@ const TOOL_DEFINITIONS = [
   {
     name: 'update_track',
     title: 'Configurar pista y efecto de biblioteca',
-    description: 'Modifica instrumento, volumen, paneo, mute/solo, envíos o el efecto de biblioteca (fxPresetId) de una pista.',
+    description: 'Modifica nombre, clave, instrumento, volumen, paneo, mute/solo, envíos o el efecto de biblioteca (fxPresetId) de una pista.',
     inputSchema: {
       type: 'object',
       properties: {
         projectId: { type: 'string' },
         songId: { type: 'string' },
         trackId: { type: 'string' },
+        name: { type: 'string' },
+        clef: { type: 'string', enum: ['treble', 'bass'] },
         instrumentId: { type: 'string' },
         volume: { type: 'number', minimum: 0, maximum: 1.2 },
         pan: { type: 'number', minimum: -1, maximum: 1 },
@@ -705,14 +711,23 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: 'add_notes_batch',
-    title: 'Añadir lote de notas (acordes o pasaje)',
-    description: 'Añade varias notas (acordes, arpegios o líneas orquestales completas) de forma atómica a una pista.',
+    title: 'Añadir lote de notas (acordes, cuerdas o pasaje)',
+    description: 'Añade varias notas (acordes, arpegios o líneas orquestales completas) de forma atómica a una pista. Cada nota acepta pitch MIDI o note por nombre ("D4", "Bb3"). Opcionalmente limpia antes un rango con replaceRange.',
     inputSchema: {
       type: 'object',
       properties: {
         projectId: { type: 'string' },
         songId: { type: 'string' },
         trackId: { type: 'string' },
+        replaceRange: {
+          type: 'object',
+          properties: {
+            startBeat: { type: 'number', minimum: 0, maximum: 16384 },
+            endBeat: { type: 'number', minimum: 0.01, maximum: 16384 },
+          },
+          required: ['startBeat', 'endBeat'],
+          additionalProperties: false,
+        },
         notes: {
           type: 'array',
           minItems: 1,
@@ -722,16 +737,121 @@ const TOOL_DEFINITIONS = [
             properties: {
               id: { type: 'string' },
               pitch: { type: 'integer', minimum: 0, maximum: 127 },
+              note: { type: 'string' },
               startBeat: { type: 'number', minimum: 0, maximum: 16384 },
               durationBeats: { type: 'number', minimum: 0.01, maximum: 1024 },
               velocity: { type: 'integer', minimum: 1, maximum: 127 },
             },
-            required: ['pitch', 'startBeat', 'durationBeats'],
+            required: ['startBeat', 'durationBeats'],
             additionalProperties: false,
           },
         },
       },
       required: ['notes'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'add_chords',
+    title: 'Escribir progresión de acordes en una pista',
+    description:
+      'Escribe acordes musicales directamente por cifrado (p. ej. "Dm", "Bb", "Fmaj7", "G7", "D/F#") o por lista de pitches MIDI, en bloque cerrado, voicing abierto orquestal, colchón (pad) o arpegio. Ideal para acompañar una melodía con piano, cuerdas o coro.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string' },
+        songId: { type: 'string' },
+        trackId: { type: 'string' },
+        replaceRange: {
+          type: 'object',
+          properties: {
+            startBeat: { type: 'number', minimum: 0, maximum: 16384 },
+            endBeat: { type: 'number', minimum: 0.01, maximum: 16384 },
+          },
+          required: ['startBeat', 'endBeat'],
+          additionalProperties: false,
+        },
+        chords: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 256,
+          items: {
+            type: 'object',
+            properties: {
+              chord: { type: 'string', description: 'Cifrado del acorde: C, Am, Dm7, G7, Fmaj7, D/F#, Bb, etc.' },
+              pitches: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 127 }, minItems: 1, maxItems: 12 },
+              startBeat: { type: 'number', minimum: 0, maximum: 16384 },
+              durationBeats: { type: 'number', minimum: 0.125, maximum: 1024 },
+              octave: { type: 'integer', minimum: 1, maximum: 7, description: 'Octava base (por defecto 3).' },
+              velocity: { type: 'integer', minimum: 1, maximum: 127 },
+              voicing: { type: 'string', enum: ['close', 'open', 'pad', 'arpeggio'] },
+              arpeggioStepBeats: { type: 'number', minimum: 0.125, maximum: 2 },
+            },
+            required: ['startBeat', 'durationBeats'],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ['chords'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'delete_notes_range',
+    title: 'Borrar notas de un rango de compases o pulsos',
+    description: 'Elimina las notas de una pista dentro de [startBeat, endBeat) o entre startBar y endBar (inclusivo) para corregir o rehacer un fragmento.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string' },
+        songId: { type: 'string' },
+        trackId: { type: 'string' },
+        startBeat: { type: 'number', minimum: 0, maximum: 16384 },
+        endBeat: { type: 'number', minimum: 0.01, maximum: 16384 },
+        startBar: { type: 'integer', minimum: 1, maximum: 512 },
+        endBar: { type: 'integer', minimum: 1, maximum: 512 },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'create_song',
+    title: 'Crear libro de partituras nuevo en blanco',
+    description: 'Crea una nueva canción/libro en blanco en el proyecto (por defecto 16 compases en 4/4 con Piano Steinway D) y la deja activa para empezar a escribir o tocar.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string' },
+        title: { type: 'string' },
+        composer: { type: 'string' },
+        description: { type: 'string' },
+        bpm: { type: 'number', minimum: 30, maximum: 300 },
+        numerator: { type: 'integer', minimum: 1, maximum: 12 },
+        denominator: { type: 'integer', enum: [2, 4, 8] },
+        fifths: { type: 'integer', minimum: -7, maximum: 7 },
+        mode: { type: 'string', enum: ['major', 'minor'] },
+        measures: { type: 'integer', minimum: 1, maximum: 512 },
+        instrumentId: { type: 'string' },
+        clef: { type: 'string', enum: ['treble', 'bass'] },
+        activate: { type: 'boolean', description: 'Si es true (por defecto) selecciona la nueva canción en la interfaz.' },
+      },
+      required: ['title'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'apply_orchestra_template',
+    title: 'Añadir sección completa de orquesta o coro',
+    description:
+      'Añade en 1 paso una formación sinfónica o coral completa a la canción (p. ej. "tpl.strings-section" cuerda por cuerda, "tpl.choir-satb", "tpl.piano-chords", "tpl.full-symphonic") con paneo de auditorio, acústica y los mejores sonidos locales.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string' },
+        songId: { type: 'string' },
+        templateId: { type: 'string', enum: ['tpl.strings-section', 'tpl.choir-satb', 'tpl.piano-chords', 'tpl.full-symphonic'] },
+      },
+      required: ['templateId'],
       additionalProperties: false,
     },
   },
@@ -1138,7 +1258,7 @@ export class PianoManMcp {
           capabilities: { tools: { listChanged: false }, resources: { subscribe: false, listChanged: false } },
           serverInfo: { name: 'piano-man', title: 'PianoMan Aero Studio', version: this.host.getVersion() },
           instructions:
-            'Servidor MCP local de PianoMan. Empieza por get_active_context o get_live_state. Para seguir una sesión en vivo, llama a wait_for_musical_events y vuelve a llamar con sinceSequence=nextSequence. Los tiempos están en pulsos de negra (startBeat, durationBeats). Puedes editar notas con add_note/update_note/delete_note y controlar el transporte con transport_control.',
+            'Servidor MCP local de PianoMan. Empieza por get_active_context, get_score o get_orchestra_brief (incluye harmonicOverview compás a compás). Puedes crear libros en blanco (create_song), añadir pistas/instrumentos (create_track, list_instruments, apply_orchestra_template), escribir acordes por cifrado (add_chords), líneas de cuerdas/coro (add_notes_batch o add_note aceptando pitch MIDI o note como "D4"), corregir rangos (delete_notes_range), armar bloques/golpes y renderizar WAV (render_audio_mix).',
         };
       }
       case 'ping':
@@ -1274,11 +1394,12 @@ export class PianoManMcp {
       }
       case 'add_note': {
         const ids = resolveIds(ws, args);
-        const pitch = optNumber(args, 'pitch');
+        const noteName = optString(args, 'note');
+        const pitch = optNumber(args, 'pitch') ?? (noteName ? parseNoteName(noteName) : undefined);
         const startBeat = optNumber(args, 'startBeat');
         const durationBeats = optNumber(args, 'durationBeats');
         if (pitch === undefined || startBeat === undefined || durationBeats === undefined) {
-          throw new Error('add_note necesita pitch, startBeat y durationBeats.');
+          throw new Error('add_note necesita pitch (o note como "C4"), startBeat y durationBeats.');
         }
         const note = {
           id: optString(args, 'noteId') ?? uid('n'),
@@ -1384,7 +1505,7 @@ export class PianoManMcp {
       case 'update_track': {
         const ids = resolveIds(ws, args);
         const patch: Record<string, unknown> = {};
-        for (const k of ['instrumentId'] as const) {
+        for (const k of ['name', 'clef', 'instrumentId'] as const) {
           const v = optString(args, k);
           if (v !== undefined) patch[k] = v;
         }
@@ -1413,11 +1534,12 @@ export class PianoManMcp {
         if (!Array.isArray(args.notes) || args.notes.length === 0) throw new Error('add_notes_batch necesita un array de notas no vacío.');
         const notes = args.notes.map((raw) => {
           const r = obj(raw);
-          const pitch = optNumber(r, 'pitch');
+          const noteName = optString(r, 'note');
+          const pitch = optNumber(r, 'pitch') ?? (noteName ? parseNoteName(noteName) : undefined);
           const startBeat = optNumber(r, 'startBeat');
           const durationBeats = optNumber(r, 'durationBeats');
           if (pitch === undefined || startBeat === undefined || durationBeats === undefined) {
-            throw new Error('Cada nota necesita pitch, startBeat y durationBeats.');
+            throw new Error('Cada nota necesita pitch (o note como "D4"), startBeat y durationBeats.');
           }
           return {
             id: optString(r, 'id') ?? uid('n'),
@@ -1427,6 +1549,26 @@ export class PianoManMcp {
             velocity: optNumber(r, 'velocity') ?? 92,
           };
         });
+        let removedCount = 0;
+        if (args.replaceRange) {
+          const rr = obj(args.replaceRange);
+          const rStart = optNumber(rr, 'startBeat');
+          const rEnd = optNumber(rr, 'endBeat');
+          if (rStart === undefined || rEnd === undefined || rEnd <= rStart) {
+            throw new Error('replaceRange necesita startBeat y endBeat con endBeat > startBeat.');
+          }
+          const del = this.requireOk(
+            this.host.applyCommand({
+              type: 'note.deleteRange',
+              projectId: ids.projectId,
+              songId: ids.songId,
+              trackId: ids.trackId,
+              startBeat: rStart,
+              endBeat: rEnd,
+            }),
+          ) as { removedCount?: number };
+          removedCount = del.removedCount ?? 0;
+        }
         const data = this.requireOk(
           this.host.applyCommand({
             type: 'note.addBatch',
@@ -1436,7 +1578,160 @@ export class PianoManMcp {
             notes,
           }),
         );
-        return { ...(data as JsonObject), projectId: ids.projectId, songId: ids.songId, trackId: ids.trackId };
+        return { ...(data as JsonObject), removedCount, projectId: ids.projectId, songId: ids.songId, trackId: ids.trackId };
+      }
+      case 'add_chords': {
+        const ids = resolveIds(ws, args);
+        if (!Array.isArray(args.chords) || args.chords.length === 0) throw new Error('add_chords necesita un array de acordes no vacío.');
+        const allNotes = args.chords.flatMap((raw) => {
+          const r = obj(raw);
+          const startBeat = optNumber(r, 'startBeat');
+          const durationBeats = optNumber(r, 'durationBeats');
+          if (startBeat === undefined || durationBeats === undefined) {
+            throw new Error('Cada acorde necesita startBeat y durationBeats.');
+          }
+          const pitches = Array.isArray(r.pitches) ? (r.pitches as number[]) : undefined;
+          return buildChordNotes({
+            chord: optString(r, 'chord'),
+            pitches,
+            startBeat,
+            durationBeats,
+            octave: optNumber(r, 'octave'),
+            velocity: optNumber(r, 'velocity'),
+            voicing: optString(r, 'voicing') as ChordVoicing | undefined,
+            arpeggioStepBeats: optNumber(r, 'arpeggioStepBeats'),
+          });
+        });
+        if (allNotes.length > 2000) throw new Error('La progresión supera el límite de 2.000 notas por llamada.');
+        let removedCount = 0;
+        if (args.replaceRange) {
+          const rr = obj(args.replaceRange);
+          const rStart = optNumber(rr, 'startBeat');
+          const rEnd = optNumber(rr, 'endBeat');
+          if (rStart === undefined || rEnd === undefined || rEnd <= rStart) {
+            throw new Error('replaceRange necesita startBeat y endBeat con endBeat > startBeat.');
+          }
+          const del = this.requireOk(
+            this.host.applyCommand({
+              type: 'note.deleteRange',
+              projectId: ids.projectId,
+              songId: ids.songId,
+              trackId: ids.trackId,
+              startBeat: rStart,
+              endBeat: rEnd,
+            }),
+          ) as { removedCount?: number };
+          removedCount = del.removedCount ?? 0;
+        }
+        const data = this.requireOk(
+          this.host.applyCommand({
+            type: 'note.addBatch',
+            projectId: ids.projectId,
+            songId: ids.songId,
+            trackId: ids.trackId,
+            notes: allNotes,
+          }),
+        );
+        return {
+          ...(data as JsonObject),
+          chordCount: args.chords.length,
+          removedCount,
+          projectId: ids.projectId,
+          songId: ids.songId,
+          trackId: ids.trackId,
+        };
+      }
+      case 'delete_notes_range': {
+        const ids = resolveIds(ws, args);
+        const barLen = beatsPerBar(ids.song.timeSignature);
+        const startBar = optNumber(args, 'startBar');
+        const endBar = optNumber(args, 'endBar');
+        const startBeat = optNumber(args, 'startBeat') ?? (startBar !== undefined ? (startBar - 1) * barLen : undefined);
+        const endBeat = optNumber(args, 'endBeat') ?? (endBar !== undefined ? endBar * barLen : undefined);
+        if (startBeat === undefined || endBeat === undefined || endBeat <= startBeat) {
+          throw new Error('delete_notes_range necesita startBeat/endBeat o startBar/endBar válidos.');
+        }
+        const data = this.requireOk(
+          this.host.applyCommand({
+            type: 'note.deleteRange',
+            projectId: ids.projectId,
+            songId: ids.songId,
+            trackId: ids.trackId,
+            startBeat,
+            endBeat,
+          }),
+        );
+        return { ...(data as JsonObject), startBeat, endBeat, projectId: ids.projectId, songId: ids.songId, trackId: ids.trackId };
+      }
+      case 'create_song': {
+        const projectId = optString(args, 'projectId') ?? ws.ui.activeProjectId;
+        if (!projectId) throw new Error('No hay proyecto activo. Indica projectId.');
+        const title = requiredString(args, 'title');
+        const defaultInst = getDefaultInstrument(ws);
+        const instrumentId = optString(args, 'instrumentId') ?? defaultInst?.id ?? 'synth.gran-piano';
+        const { songId, trackId } = newSongIds();
+        const data = this.requireOk(
+          this.host.applyCommand({
+            type: 'song.create',
+            projectId,
+            input: {
+              id: songId,
+              trackId,
+              title,
+              composer: optString(args, 'composer') ?? '',
+              description: optString(args, 'description') ?? '',
+              bpm: optNumber(args, 'bpm') ?? 90,
+              timeSignature: {
+                numerator: optNumber(args, 'numerator') ?? 4,
+                denominator: (optNumber(args, 'denominator') ?? 4) as 2 | 4 | 8,
+              },
+              keySignature: {
+                fifths: optNumber(args, 'fifths') ?? 0,
+                mode: (optString(args, 'mode') ?? 'major') as 'major' | 'minor',
+              },
+              measures: optNumber(args, 'measures') ?? 16,
+              clef: (optString(args, 'clef') ?? 'treble') as 'treble' | 'bass',
+              instrumentId,
+            },
+          }),
+        );
+        if (optBoolean(args, 'activate', true)) {
+          this.requireOk(this.host.applyCommand({ type: 'ui.set', patch: { activeProjectId: projectId, activeSongId: songId } }));
+        }
+        return { ...(data as JsonObject), projectId, songId };
+      }
+      case 'apply_orchestra_template': {
+        const ids = resolveIds(ws, args);
+        const templateId = requiredString(args, 'templateId');
+        const tpl = ORCHESTRA_TEMPLATES.find((t) => t.id === templateId);
+        if (!tpl) throw new Error(`Plantilla orquestal no encontrada: ${templateId}.`);
+        const created: Array<{ trackId: string; name: string; instrumentId: string }> = [];
+        for (const seed of tpl.tracks) {
+          const latest = this.host.getWorkspace();
+          const curSong = latest.projects.find((p) => p.id === ids.projectId)?.songs.find((s) => s.id === ids.songId);
+          if (curSong?.tracks.some((t) => t.name.toLowerCase() === seed.name.toLowerCase())) continue;
+          const inst = resolveTemplateInstrument(latest, seed.preferredInstrumentIds);
+          const trackId = newTrackId();
+          this.requireOk(
+            this.host.applyCommand({
+              type: 'track.create',
+              projectId: ids.projectId,
+              songId: ids.songId,
+              input: {
+                id: trackId,
+                name: seed.name,
+                instrumentId: inst.id,
+                clef: seed.clef,
+                color: seed.color,
+                pan: seed.pan,
+                volume: seed.volume,
+                fxPresetId: seed.fxPresetId,
+              },
+            }),
+          );
+          created.push({ trackId, name: seed.name, instrumentId: inst.id });
+        }
+        return { templateId: tpl.id, templateName: tpl.name, createdCount: created.length, tracks: created, projectId: ids.projectId, songId: ids.songId };
       }
       case 'manage_clips': {
         const ids = resolveIds(ws, args);

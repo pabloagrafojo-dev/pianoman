@@ -9,7 +9,7 @@ Windows x64 · Electron · React · Web Audio · Web MIDI · MCP · MIT
 
 ## Por qué hice PianoMan
 
-Soy músico. No estoy diciendo que sepa de todo, pero sí que llevo buena parte de mi vida sentado al piano, pensando en canciones y buscando la manera de que una idea no se pierda antes de que el ordenador me pida decidir qué soy: compositor, técnico de sonido, programador o instalador de plugins.
+Soy músico. No estoy diciendo que sepa de todo —mi instrumento de toda la vida era la trompeta, no el piano—, pero llevo años pensando en música y buscando la manera de que una idea no se pierda antes de que el ordenador me pida decidir qué soy: compositor, técnico de sonido, programador o instalador de plugins.
 
 Con los años he abierto muchas herramientas potentes. Y también me he encontrado muchas veces delante de una pantalla llena de opciones que parecía pensada para otra persona. Yo solo quería tocar, escuchar lo que hacía, corregir ese trozo que no me convencía y poder mirarlo escrito en una partitura. Quería que mi teclado MIDI fuera el centro, no un periférico más dentro de un menú.
 
@@ -33,20 +33,19 @@ No sé si PianoMan será el DAW que alguien estaba buscando, pero sé para quié
 
 ## Descargar y empezar
 
-La última release publicada es **1.2.0**. El repositorio ya contiene el código de la **1.3.0** (podio del director); sus instaladores están preparados en la carpeta local `release/` y todavía no se han adjuntado a una release de GitHub.
+La versión actual del repositorio es **1.4.0** (libro de partituras en blanco con `Start` y cuenta de 3, selección por clic+arrastrar, podio del director de orquesta y MCP ampliado a 23 herramientas). Las builds para **Windows 10/11 x64** (`PianoMan-Portable-1.4.0.exe` y `PianoMan-Setup-1.4.0.exe`) se publican en [Releases](https://github.com/pabloagrafojo-dev/pianoman/releases/latest):
 
-Los instaladores publicados para **Windows 10/11 x64** son:
-
-- **PianoMan-Portable-1.2.0.exe** — no se instala; se abre y ya está.
-- **PianoMan-Setup-1.2.0.exe** — instalador para usuario, con acceso directo.
+- **PianoMan-Portable-*.exe** — no se instala; se abre y ya está.
+- **PianoMan-Setup-*.exe** — instalador para usuario, con acceso directo.
 
 El ejecutable no tiene firma comercial, así que Windows SmartScreen puede mostrar un aviso de editor desconocido. Es normal en una build independiente: «Más información → Ejecutar de todas formas».
 
-1. Abre **PianoMan** y entra en el proyecto de ejemplo **Cuaderno de invierno** o crea uno nuevo.
+1. Abre **PianoMan** y entra en **Cuaderno de invierno** o pulsa **Libro en blanco** en **Partitura** para empezar sobre un cuaderno vacío con varias filas de pentagramas.
 2. Conecta un teclado MIDI compatible por USB. Si es un **Nektar SE61 / SE49**, PianoMan lo reconoce por su nombre y lo selecciona automáticamente; si hay varios, elígelo en **Ajustes → MIDI y teclado**.
 3. Si no tienes teclado a mano, usa el piano de pantalla o las teclas del ordenador (`A W S E D F T G Y H U J K…`).
-4. Toca, pulsa **Grabar** (`R`) y mira cómo aparece la partitura. En **Partitura** puedes corregir nota a nota; en **Bloques** puedes convertir un trozo en un loop.
-5. Cuando tengas una idea, en **Exportar** tienes MIDI, WAV, MP3, PDF de la partitura, PDF del guion y JSON del proyecto.
+4. Pulsa **Start** en la partitura: suena el metrónomo con una **cuenta atrás de 3 (`3 · 2 · 1`)**, empiezas a tocar y las notas se van escribiendo solas mientras el libro amplía compases hasta que pulses **Parar**.
+5. Arrastra con el ratón directamente sobre los pentagramas para seleccionar fragmentos (escuchar, regrabar, copiar, cortar, pegar, borrar o repetir en bucle); en **Orquesta** levanta secciones de cuerdas, maderas, metales o coro; en **Bloques** acomoda loops y golpes.
+6. Cuando tengas una idea, en **Exportar** tienes MIDI, WAV, MP3, PDF de la partitura, PDF del guion y JSON del proyecto.
 
 Necesita Windows 10 u 11 de 64 bits. Los SoundFonts y el piano principal van incluidos: no hay que descargar nada para empezar.
 
@@ -68,7 +67,13 @@ Necesita Windows 10 u 11 de 64 bits. Los SoundFonts y el piano principal van inc
 - Importador **SoundFont SF2** propio, sin dependencias nativas, y soporte para muestras de audio como instrumentos cromáticos.
 - Biblioteca organizada por familias, favoritos, taller de sonido y catálogo online para descargar bancos con permiso de uso. 
 
-### Orquesta · novedad 1.3.0
+### Libro de partituras en directo · novedad 1.4.0
+
+- **Libro en blanco con varias filas de pentagramas:** un clic en **Libro en blanco** abre un cuaderno limpio de 16 compases en dos páginas enfrentadas, sin silencios visuales ni estorbos, listo para escribir tocando.
+- **Start con cuenta atrás de 3 (`3 · 2 · 1`) y grabación continua:** al pulsar **Start**, suena el metrónomo con cuenta atrás de 3 sobre el libro y empieza a escribir en directo; el libro añade compases y pasa página automáticamente hasta que pulses **Parar**.
+- **Selección por clic + arrastrar y controles claros:** haz clic y arrastra directamente sobre los pentagramas o compases (incluso entre páginas) para seleccionar fragmentos y usar las acciones normales (**Escuchar**, **Regrabar**, **Copiar**, **Cortar**, **Pegar**, **Borrar**, **Bucle**, **Deshacer/Rehacer**). El menú lateral Aero mantiene solo lo esencial a la vista y guarda los ajustes avanzados en *Más opciones*.
+
+### Orquesta · podio del director (1.3.0)
 
 - **Orquesta (podio del director):** escenario por familias (cuerdas, maderas, metales, percusión, coro y teclados, arpa y solistas). Un clic en un atril lo pone «en tus manos»; doble clic abre su partitura. Cada familia y cada atril tienen **Solo** y **Callar**; **Tutti** hace sonar a todos.
 - **Formar tu orquesta:** contadores por atril y formaciones que se suman (cuarteto, orquesta de cuerda, de cámara, filarmónica, coro SATB). Cada atril recibe automáticamente el sonido mejor valorado de la biblioteca, con su sitio en la sala.
@@ -86,7 +91,7 @@ Necesita Windows 10 u 11 de 64 bits. Los SoundFonts y el piano principal van inc
 
 ### MCP: la IA como asistente, no como dueña
 
-PianoMan incluye un servidor **MCP local** (Streamable HTTP + JSON-RPC), autenticado con token y escuchando solo en `127.0.0.1`. Una IA conectada puede leer el estado en directo, escuchar eventos musicales, editar notas, colocar bloques, golpes SFX o pistas de orquesta, controlar el transporte y renderizar una mezcla para analizarla. Son **19 herramientas y 5 recursos**; la guía completa está en [docs/MCP.md](docs/MCP.md). El puente stdio incluido permite usarlo desde clientes que solo hablan stdio.
+PianoMan incluye un servidor **MCP local** (Streamable HTTP + JSON-RPC), autenticado con token y escuchando solo en `127.0.0.1`. Una IA conectada puede **leer la partitura completa y su resumen armónico compás a compás** (`get_score`, `get_orchestra_brief`), crear libros en blanco (`create_song`), levantar secciones completas de cuerdas/coro/orquesta (`apply_orchestra_template`, `create_track`), **escribir acordes por cifrado** (`add_chords` con voicings cerrado, abierto orquestal, pad o arpegio) y líneas melódicas por nombre de nota (`add_notes_batch`, `add_note`), corregir rangos (`delete_notes_range`), colocar bloques y golpes SFX, controlar el transporte y renderizar el WAV/MP3 para escucharlo. Son **23 herramientas y 5 recursos**; la guía completa está en [docs/MCP.md](docs/MCP.md). El puente stdio incluido permite usarlo desde clientes que solo hablan stdio.
 
 Todo está pensado para que la IA ayude a quitar trabajo repetitivo o a proponer variaciones; **ninguna idea sale de tu ordenador** y ninguna herramienta decide por ti.
 
@@ -94,11 +99,11 @@ Todo está pensado para que la IA ayude a quitar trabajo repetitivo o a proponer
 
 | | |
 |---|---|
-| ![Estudio en directo](docs/screenshots/02-estudio.png) **Estudio en directo** | ![Partitura](docs/screenshots/03d-libro-abierto.png) **Partitura en libro abierto** |
-| ![Bloques](docs/screenshots/03c-bloques-loops.png) **Editor de bloques tipo estación DAW** | ![Partitura a pantalla grande](docs/screenshots/16-partitura-pantalla-grande.png) **Partitura a 2560 px** |
-| ![Instrumentos](docs/screenshots/05-instrumentos.png) **Biblioteca de instrumentos** | ![Mezcla](docs/screenshots/06-mezcla.png) **Mezclador y efectos** |
+| ![Partitura en libro abierto](docs/screenshots/03d-libro-abierto.png) **Libro de partituras abierto y panel simplificado** | ![Cuenta atrás de 3](docs/screenshots/03e-cuenta-atras.png) **Start con cuenta atrás de 3 y metrónomo** |
+| ![Orquesta y podio del director](docs/screenshots/18-orquesta-inicial.png) **Podio del director de orquesta** | ![Partitura con orquesta y bucle](docs/screenshots/22-partitura-trozo-bucle.png) **Selección arrastrando y bucle** |
+| ![Bloques](docs/screenshots/03c-bloques-loops.png) **Editor de bloques tipo estación DAW** | ![Estudio en directo](docs/screenshots/02-estudio.png) **Estudio en directo** |
 
-También hay capturas de [Guion](docs/screenshots/04-guion.png), [Ajustes](docs/screenshots/07-ajustes-apariencia.png), [Nektar](docs/screenshots/07b-ajustes-nektar.png) y [Nuevo proyecto](docs/screenshots/13-nuevo-proyecto-piano.png).
+También hay capturas de [Formar orquesta](docs/screenshots/19-formar-orquesta.png), [Guion del director](docs/screenshots/21-guion-del-director.png), [Instrumentos](docs/screenshots/05-instrumentos.png), [Mezcla](docs/screenshots/06-mezcla.png), [Nektar SE61](docs/screenshots/07b-ajustes-nektar.png) y [Partitura a 2560 px](docs/screenshots/16-partitura-pantalla-grande.png).
 
 ## Datos y privacidad
 
@@ -118,9 +123,10 @@ npm run dev                              # Vite + Electron en desarrollo
 npm run build                            # renderer + proceso principal
 npm start                                # ejecutar la app compilada
 npm run typecheck                        # TypeScript estricto
-npm test                                 # 48 pruebas unitarias
+npm test                                 # 55 pruebas unitarias
 npm run build; npm run test:e2e          # 18 comprobaciones E2E
 node scripts/e2e-controls.mjs            # controles, audio, pedal y biblioteca
+node scripts/e2e-orchestra.mjs           # podio del director, orquesta y bucle
 node scripts/e2e-ui-fluid.mjs            # fluidez y partitura a pantalla grande
 npm run pack                             # release/win-unpacked
 npm run dist                             # instalador NSIS + portable
@@ -152,7 +158,7 @@ Notas útiles:
 
 ### Verificación
 
-La versión 1.3.0 se ha comprobado con TypeScript (0 errores), **52 pruebas unitarias**, **18 comprobaciones E2E** del flujo principal, **7 comprobaciones E2E de Orquesta** (en desarrollo y sobre la build empaquetada), controles de audio/MIDI, migración de datos, audio SF2, muestra de audio, app empaquetada y una prueba específica de fluidez. En la prueba de reproducción, el frame medio y el p95 quedan en torno a **7 ms** en Partitura, Bloques y Estudio. La Partitura ocupa **2290 px** de ancho en una ventana de 2560 px, con las dos páginas llenas. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
+La versión **1.4.0** se ha comprobado con TypeScript (0 errores), **55 pruebas unitarias** (10 archivos), **18 comprobaciones E2E** del flujo principal (incluyendo cuenta atrás `3 · 2 · 1`, copiar/pegar trozos y composición de acordes/cuerdas por MCP con render WAV real), **8 comprobaciones de controles/biblioteca**, **7 comprobaciones E2E de Orquesta**, migración de datos, audio SF2 y fluidez. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
 
 ## Licencias y créditos
 
@@ -173,6 +179,6 @@ He puesto especial cuidado en que los bancos incluidos tengan permiso de redistr
 - **MIDI y orquestas grandes:** el formato MIDI estándar admite 15 pistas melódicas. Una orquesta formada con más atriles puede exportarse a WAV, MP3, PDF o JSON, pero la exportación MIDI avisará y pedirá reducir pistas.
 - No es un clon de Logic Pro ni está afiliado a Apple. El editor de bloques es una estación DAW propia inspirada en ese flujo de trabajo.
 
-Gracias por pasar. Si te sirve para volver a sentarte a tocar, ya ha merecido la pena.
+Gracias por pasar. Si te sirve para volver a hacer música sin pelearte con el ordenador, ya ha merecido la pena.
 
 — **Pablo Agrafojo**

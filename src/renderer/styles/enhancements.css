@@ -2981,3 +2981,193 @@
     min-height: 68vh;
   }
 }
+
+
+/* ==========================================================================
+   PARTITURA 1.4 · START CON CUENTA DE 3, LIBRO EN BLANCO Y PANEL SENCILLO
+   ========================================================================== */
+.score-start-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 31px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+  transition: transform 110ms ease, background 140ms ease, box-shadow 140ms ease;
+}
+.score-start-btn:hover {
+  background: var(--accent-strong);
+  box-shadow: 0 7px 18px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+.score-start-btn:active {
+  transform: scale(0.97);
+}
+.score-start-btn.is-live {
+  background: var(--danger);
+  color: var(--on-danger);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--danger) 35%, transparent);
+}
+.aero-bar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+.score-book-frame {
+  position: relative;
+}
+
+/* Medallón flotante Aero para la cuenta atrás 3 · 2 · 1 */
+.score-countin-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.score-countin-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 38px 22px;
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  box-shadow: 0 22px 54px rgba(14, 34, 42, 0.2);
+  text-align: center;
+  min-width: 240px;
+}
+.score-countin-num {
+  font-family: var(--font-display);
+  font-size: 76px;
+  font-weight: 400;
+  line-height: 0.95;
+  color: var(--accent);
+  text-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.score-countin-card p {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin: 0 0 4px;
+}
+
+/* Cinta discreta de grabación activa sobre el libro */
+.score-live-rec-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--line));
+  background: color-mix(in srgb, var(--danger-soft) 72%, var(--surface));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.score-live-rec-banner > span:nth-child(2) {
+  flex: 1;
+}
+.score-live-rec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex: 0 0 auto;
+  animation: rec-pulse 1.2s ease-out infinite;
+}
+
+/* Selección natural por arrastre sobre el pentagrama */
+.sheet-svg.is-drag-select {
+  cursor: text;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Panel lateral simplificado */
+.side-micro-tip {
+  font-size: 11px;
+  line-height: 1.42;
+  color: var(--ink-3);
+  margin: -3px 0 1px;
+}
+.side-act-btn.is-danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: transparent;
+}
+.side-more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 120ms ease, color 120ms ease;
+}
+.side-more-toggle:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.side-more-toggle svg {
+  transition: transform 160ms ease;
+}
+.side-more-toggle svg.is-open {
+  transform: rotate(180deg);
+}
+.side-more-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--line-soft);
+}
+.side-lines-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.side-lines-bar > div {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-soft);
+}
+.side-lines-bar button {
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 600;
+}
+.side-lines-bar button.is-active {
+  background: var(--surface-solid);
+  color: var(--accent);
+}

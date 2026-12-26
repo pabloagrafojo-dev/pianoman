@@ -74,29 +74,33 @@ Para clientes que solo hablan MCP por stdio, PianoMan incluye `resources/mcp-bri
 - Si el servidor no está activo, el puente devuelve un error JSON-RPC legible por `stderr`/respuesta, sin cerrar el cliente MCP.
 - En la instalación empaquetada, el puente está en `recursos/mcp-bridge.cjs` dentro de `resources` de la app (en `release/win-unpacked/resources/mcp-bridge.cjs` y también en la carpeta `resources/` de este repositorio).
 
-## Herramientas (19)
+## Herramientas (23)
 
 Todas las herramientas devuelven `content[0].text` con el JSON legible y `structuredContent` con el mismo objeto. Los errores de negocio se devuelven como `isError: true` con un texto claro. Los parámetros se validan contra su `inputSchema`: herramienta desconocida o argumentos inválidos devuelven un error JSON-RPC `-32602`. Los parámetros marcados como opcionales toman por defecto el proyecto/canción/pista activos. `select_context` sin ids conserva la canción y la pista activas; `render_audio_mix` exige compases enteros en orden y devuelve la ruta del WAV/MP3.
 
 | Herramienta | Parámetros | Qué hace |
 |---|---|---|
-| `get_live_state` | — | Transporte, pulso actual, canción/pista/instrumento activos, notas que suenan ahora (MIDI/PC/ratón), pedal, expresión, pitch bend, dispositivos MIDI y error. |
+| `get_live_state` | — | Transporte, pulso actual, canción/pista/instrumento activos, notas que suenan ahora (MIDI/PC/ratón), pedal, expresión, pitch bend, cuenta atrás, dispositivos MIDI y error. |
 | `get_active_context` | — | Resumen de proyecto, canción, pista, bucle y estado del transporte. |
 | `list_projects` | — | Proyectos con número de canciones, notas, segundos, instrumentos y resumen de canciones. |
 | `get_project` | `projectId?` | Ficha completa de un proyecto: canciones, tempo, compás, tonalidad, pistas (sin notas), bloques, golpes de efectos, cues y efectos. |
 | `get_score` | `projectId?`, `songId?`, `trackId?`, `includeNotes?` | Partitura. Sin `trackId`, devuelve todas las pistas de la canción; incluye notas efectivas (directas + bloques/loops) por defecto. |
-| `get_orchestra_brief` | `projectId?`, `songId?`, `includeNotes?` | Dossier orquestal completo para IA: compás, tempo, tonalidad, instrumentos asignados con sección y cadena de efectos, bloques/loops desplegados, golpes/efectos del canal FX y cues del director. |
+| `get_orchestra_brief` | `projectId?`, `songId?` | Dossier orquestal completo para IA: secciones instrumentales y corales, **resumen armónico compás a compás (`harmonicOverview`)**, bloques/loops, efectos de biblioteca, golpes FX, cues y plantillas disponibles. |
 | `list_instruments` | `query?`, `category?`, `favoritesOnly?`, `limit?` | Busca en la biblioteca local (síntesis, SF2, muestras, orquesta cuerda por cuerda y coro SATB). Límite 1–300 (80 por defecto). |
 | `select_context` | `projectId?`, `songId?`, `trackId?`, `view?` | Detiene el transporte y cambia la selección visible. Vistas: `hub`, `orchestra`, `studio`, `score`, `arranger`, `conductor`, `instruments`, `mix`. |
+| `create_song` | `title`, `bpm?`, `numerator?`, `denominator?`, `fifths?`, `mode?`, `measures?`, `instrumentId?`, `clef?`, `activate?` | Crea un nuevo libro de partituras en blanco (por defecto 16 compases en 4/4 con Piano Steinway D) y lo activa. |
+| `apply_orchestra_template` | `templateId` (`tpl.strings-section`, `tpl.choir-satb`, `tpl.piano-chords`, `tpl.full-symphonic`), ids opcionales | Añade en 1 paso una formación sinfónica o coral completa con paneo de auditorio, acústica y los mejores sonidos locales. |
 | `create_track` | `name`, `instrumentId`, `clef?`, `pan?`, `volume?`, `fxPresetId?`, ids opcionales | Crea una pista nueva en la canción (útil para añadir acordes debajo, secciones de cuerda o voces corales). |
-| `update_track` | `trackId`, `name?`, `instrumentId?`, `clef?`, `volume?`, `pan?`, `muted?`, `solo?`, `fxPresetId?`, ids opcionales | Modifica instrumento, mezcla, clave o efecto DSP de una pista existente. |
-| `add_note` | `noteId?`, `pitch`, `startBeat`, `durationBeats`, `velocity?`, ids opcionales | Añade una nota. `pitch` MIDI 0–127; tiempos en pulsos de negra. Idempotente si repites `noteId`. Velocidad por defecto 96. |
-| `add_notes_batch` | `notes[]`, `replaceRange?`, ids opcionales | Inserta un lote de notas (acordes, líneas de cuerda o coro) y opcionalmente reemplaza un rango de pulsos. |
+| `update_track` | `trackId?`, `name?`, `clef?`, `instrumentId?`, `volume?`, `pan?`, `muted?`, `solo?`, `fxPresetId?`, ids opcionales | Modifica nombre, clave, instrumento, mezcla o efecto DSP de una pista existente. |
+| `add_note` | `noteId?`, `pitch?` o `note?` (`"D4"`, `"Bb3"`), `startBeat`, `durationBeats`, `velocity?`, ids opcionales | Añade una nota. Acepta altura MIDI 0–127 o nombre de nota. Idempotente si repites `noteId`. |
+| `add_notes_batch` | `notes[]` (`pitch` o `note`), `replaceRange?`, ids opcionales | Inserta un lote de notas (acordes, líneas de cuerda o coro) y opcionalmente reemplaza antes un rango de pulsos. |
+| `add_chords` | `chords[]` (`chord` p. ej. `"Dm7"`, `"Fmaj7"`, `"D/F#"` o `pitches`, `startBeat`, `durationBeats`, `octave?`, `voicing?`: `close`/`open`/`pad`/`arpeggio`), `replaceRange?`, ids opcionales | Escribe progresiones de acordes directamente por cifrado con voicing pianístico, orquestal abierto, pad o arpegio. |
+| `delete_notes_range` | `startBeat`/`endBeat` o `startBar`/`endBar`, ids opcionales | Borra las notas de una pista dentro de un rango de pulsos o compases para rehacer un pasaje. |
 | `update_note` | `noteId`, y al menos uno de `pitch`, `startBeat`, `durationBeats`, `velocity` | Edita una nota; la UI se actualiza al instante. |
 | `delete_note` | `noteId` | Borra una nota. Idempotente: si ya no existe devuelve `deleted: false`. |
 | `manage_clips` | `action` (`save_pattern`, `add_clip`, `update_clip`, `delete_clip`), campos del patrón/bloque | Crea patrones reutilizables y los coloca/edita en el arreglista de bloques con repeticiones, transposición y efecto de biblioteca propio. |
-| `add_fx_hit` | `presetId`, `beat`, `gain?`, `pan?`, `label?`, ids opcionales | Coloca un golpe o efecto sonoro (impacto orquestal, sub boom, timbal, riser, plato…) en el canal dedicado sobre la partitura. |
-| `render_audio_mix` | `projectId?`, `songId?`, `startBar?`, `endBar?`, `fileName?` | Renderiza offline la mezcla completa (o un trozo de compases) a WAV 16-bit en `%APPDATA%\PianoMan\renders\` y devuelve ruta, duración, pico y dossier orquestal para la IA. |
+| `add_fx_hit` | `sfxId`, `startBeat`, `durationBeats?`, `velocity?`, `pan?`, `label?`, ids opcionales | Coloca un golpe o efecto sonoro (impacto orquestal, sub boom, timbal, riser, plato…) en el canal dedicado sobre la partitura. |
+| `render_audio_mix` | `projectId?`, `songId?`, `format?`, `startBar?`, `endBar?` | Renderiza offline la mezcla completa (o un trozo de compases) a WAV/MP3 en `%APPDATA%\PianoMan\renders\` y devuelve ruta, duración y pico/RMS. |
 | `transport_control` | `action`, `beat?` | `play`, `pause`, `stop`, `record`, `stop_record`, `seek` (requiere `beat`), `toggle_loop`. Devuelve el estado resultante. |
 | `wait_for_musical_events` | `sinceSequence?`, `timeoutMs?`, `types?` | Long-poll: devuelve hasta 100 eventos nuevos en orden, `nextSequence` y `bufferGap`. Si se omite `sinceSequence`, espera al siguiente evento. Máximo 20 s. |
 

@@ -8,15 +8,18 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
+  Bell,
   Blocks,
   BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Circle,
   ClipboardPaste,
   Copy,
   CopyPlus,
   Eraser,
+  FilePlus2,
   FileText,
   Layers,
   MousePointer2,
@@ -32,6 +35,7 @@ import {
   Repeat2,
   Scissors,
   SlidersHorizontal,
+  Square,
   Trash2,
   Undo2,
   X,
@@ -51,7 +55,7 @@ import {
 } from '../../shared/music';
 import { effectiveTrackNotes } from '../../shared/clips';
 import { FX_LIBRARY } from '../../shared/fxLibrary';
-import { newTrackId } from '../../shared/factory';
+import { getDefaultInstrument, newSongIds, newTrackId } from '../../shared/factory';
 import { useApp } from '../state/AppContext';
 import { studio, useStudioSelector } from '../state/studio';
 import { activeProject, activeSong, activeTrack, findInstrument, plural } from '../lib/selectors';
@@ -231,10 +235,15 @@ export function ScoreView() {
   const [pasteReplace, setPasteReplace] = useState(true);
   const [clipboard, setClipboard] = useState<FragmentClipboard | null>(null);
   const [dropMode, setDropMode] = useState<DropMode>(null);
+  const [showMoreTools, setShowMoreTools] = useState(false);
   const [pageRow, setPageRow] = useState(0);
   const [historyTick, setHistoryTick] = useState(0);
   const historyRef = useRef<{ undo: HistoryEntry[]; redo: HistoryEntry[] }>({ undo: [], redo: [] });
   const [bookRef, bookStageWidth] = useElementWidth<HTMLDivElement>(980);
+
+  const isRecording = useStudioSelector((live) => live.recording);
+  const countInBeat = useStudioSelector((live) => live.countInBeat ?? null);
+  const isPreparing = useStudioSelector((live) => live.preparing);
 
   const visibleLines = workspace.ui.scoreVisibleLines ?? 4;
   const multiTrack = Boolean(workspace.ui.scoreMultiTrack);
@@ -701,10 +710,17 @@ export function ScoreView() {
         setPageRow((r) => Math.max(0, r - Math.max(1, rowsPerSpread)));
         return;
       }
-      if ((event.key === 'Delete' || event.key === 'Backspace') && selectedNoteId) {
-        event.preventDefault();
-        void deleteNoteById(selectedNoteId);
-        return;
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        if (selectedNoteId) {
+          event.preventDefault();
+          void deleteNoteById(selectedNoteId);
+          return;
+        }
+        if (selectedRangeNotes.length > 0) {
+          event.preventDefault();
+          void clearSelectedRange();
+          return;
+        }
       }
       if (!event.ctrlKey && !event.metaKey && !event.altKey) {
         const lower = event.key.toLowerCase();
@@ -731,6 +747,8 @@ export function ScoreView() {
     dropMode,
     selectedNoteId,
     deleteNoteById,
+    selectedRangeNotes.length,
+    clearSelectedRange,
     totalRows,
     rowsPerPage,
     rowsPerSpread,
@@ -749,6 +767,58 @@ export function ScoreView() {
 
   const updateTrack = async (patch: TrackPatch) => {
     await dispatch({ type: 'track.update', projectId: project.id, songId: song.id, trackId: track.id, patch });
+  };
+
+  const createBlankBook = async () => {
+    studio.stop();
+    const defaultInst = getDefaultInstrument(workspace) ?? instrument;
+    const count = project.songs.length + 1;
+    const { songId: id, trackId } = newSongIds();
+    const res = await dispatch({
+      type: 'song.create',
+      projectId: project.id,
+      input: {
+        id,
+        trackId,
+        title: `Partitura ${count}`,
+        composer: '',
+        description: 'Libro en blanco listo para tocar y grabar en directo.',
+        bpm: 90,
+        timeSignature: { numerator: 4, denominator: 4 },
+        keySignature: { fifths: 0, mode: 'major' },
+        measures: 16,
+        clef: 'treble',
+        instrumentId: defaultInst.id,
+      },
+    });
+    if (res.ok) {
+      await dispatch({
+        type: 'ui.set',
+        patch: { activeSongId: id, loopEnabled: false, loopStartBar: 1, loopEndBar: 16, scoreVisibleLines: 4, scoreMultiTrack: false },
+      });
+      setBookLayout('spread');
+      setPageRow(0);
+      setSelStartBar(1);
+      setSelEndBar(1);
+      toast('Libro en blanco abierto (16 compases). Pulsa Start para cuenta de 3 y empieza a tocar.', 'success');
+    }
+  };
+
+  const handleStartOrStop = async () => {
+    if (isRecording || countInBeat !== null || isPreparing) {
+      await studio.stop();
+      return;
+    }
+    const startAt = (safeStartBar - 1) * barLen;
+    await studio.startRecordingWithCountIn({
+      countInBeats: 3,
+      startBeat: track.notes.length === 0 ? 0 : startAt,
+      enableMetronome: true,
+    });
+  };
+
+  const toggleMetronome = async () => {
+    await dispatch({ type: 'settings.update', patch: { metronome: !workspace.settings.metronome } });
   };
 
   const switchTrack = async (trackId: string) => {
@@ -887,9 +957,45 @@ export function ScoreView() {
 
   return (
     <div className="view-pad score-view score-book-workspace">
-      {/* Franja superior Aero minimalista: pistas y lectura en 1 sola línea limpia */}
-      <header className="score-aero-bar glass" aria-label="Barra de lectura y pistas">
+      {/* Franja superior Aero minimalista: Start (cuenta de 3), Libro en blanco, pistas y lectura */}
+      <header className="score-aero-bar glass" aria-label="Barra de lectura y grabación">
         <div className="score-aero-left">
+          <button
+            type="button"
+            className={`score-start-btn ${isRecording || countInBeat !== null ? 'is-live' : ''}`}
+            onClick={() => void handleStartOrStop()}
+            title={
+              isRecording || countInBeat !== null
+                ? 'Detener la grabación'
+                : 'Cuenta atrás 3, 2, 1 con metrónomo y empieza a escribir en directo hasta que pares'
+            }
+            data-testid="score-start-btn"
+          >
+            {isRecording || countInBeat !== null ? (
+              <>
+                <Square size={13} fill="currentColor" />
+                <span>{countInBeat !== null ? `Cuenta ${countInBeat}…` : 'Parar'}</span>
+              </>
+            ) : (
+              <>
+                <Circle size={12} fill="currentColor" />
+                <span>Start</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className="aero-pill-btn"
+            onClick={() => void createBlankBook()}
+            title="Abrir un libro de partituras en blanco con varias filas de pentagramas listas para tocar"
+            data-testid="score-blank-book"
+          >
+            <FilePlus2 size={13} /> Libro en blanco
+          </button>
+
+          <span className="aero-bar-sep" aria-hidden="true" />
+
           <div className="track-tabs" role="tablist" aria-label="Pistas de la canción">
             {song.tracks.map((item) => (
               <button
@@ -909,31 +1015,24 @@ export function ScoreView() {
               type="button"
               className="track-tab track-tab-add"
               onClick={() => openModal({ type: 'new-track' })}
-              title="Añadir una pista con otro instrumento"
+              title="Añadir una pista con otro instrumento (acordes, cuerdas, coro…)"
             >
               <Plus size={14} /> Pista
             </button>
           </div>
-          <button
-            type="button"
-            className={`aero-pill-btn ${multiTrack ? 'is-active' : ''}`}
-            aria-pressed={multiTrack}
-            onClick={() => void dispatch({ type: 'ui.set', patch: { scoreMultiTrack: !multiTrack } })}
-            title="Ver todas las pistas apiladas (melodía + acordes debajo)"
-          >
-            <Layers size={13} /> {multiTrack ? `Capas (${song.tracks.length})` : 'Capas'}
-          </button>
-          <button
-            type="button"
-            className="aero-pill-btn"
-            onClick={() => void addChordLayerBelow()}
-            title="Añade una capa inferior en clave de Fa para tocar acordes debajo"
-          >
-            <Plus size={13} /> Acordes
-          </button>
         </div>
 
         <div className="score-aero-right">
+          <button
+            type="button"
+            className={`aero-pill-btn ${workspace.settings.metronome ? 'is-active' : ''}`}
+            aria-pressed={workspace.settings.metronome}
+            onClick={() => void toggleMetronome()}
+            title="Activar o desactivar el metrónomo"
+          >
+            <Bell size={13} /> {song.bpm} BPM
+          </button>
+
           <div className="aero-seg" role="group" aria-label="Formato del libro">
             <button
               type="button"
@@ -948,28 +1047,10 @@ export function ScoreView() {
               type="button"
               className={bookLayout === 'single' || multiTrack ? 'is-active' : ''}
               onClick={() => setBookLayout('single')}
-              title="Pliego continuo de ancho completo"
+              title="Hoja continua de ancho completo"
             >
               <FileText size={13} /> Hoja
             </button>
-          </div>
-
-          <div className="aero-seg" role="group" aria-label="Líneas por página">
-            <span className="aero-seg-label">LÍN</span>
-            {LINE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                className={visibleLines === opt.value ? 'is-active' : ''}
-                aria-pressed={visibleLines === opt.value}
-                onClick={() => {
-                  setPageRow(0);
-                  void dispatch({ type: 'ui.set', patch: { scoreVisibleLines: opt.value } });
-                }}
-              >
-                {opt.label}
-              </button>
-            ))}
           </div>
 
           <div className="aero-zoom" role="group" aria-label="Zoom del libro">
@@ -1003,15 +1084,6 @@ export function ScoreView() {
 
           <button
             type="button"
-            className="aero-pill-btn"
-            onClick={() => void dispatch({ type: 'ui.set', patch: { view: 'arranger' } })}
-            title="Abrir arreglista de Bloques y Loops"
-          >
-            <Blocks size={13} /> Bloques
-          </button>
-
-          <button
-            type="button"
             className={`icon-btn icon-btn-sm ${showSideMenu ? 'is-active' : ''}`}
             aria-label={showSideMenu ? 'Ocultar menú lateral de edición' : 'Mostrar menú lateral de edición'}
             title={showSideMenu ? 'Plegar menú lateral (todo partitura)' : 'Abrir menú lateral de edición'}
@@ -1025,6 +1097,16 @@ export function ScoreView() {
       {/* Escenario principal: Libro de partituras abierto + Menú lateral Aero */}
       <div className={`score-book-layout ${showSideMenu ? '' : 'is-side-hidden'}`}>
         <div className="score-book-main">
+          {isRecording && countInBeat === null && (
+            <div className="score-live-rec-banner glass" role="status">
+              <span className="score-live-rec-dot" aria-hidden="true" />
+              <span>Escribiendo en directo en «{track.name}» · toca tu teclado y pulsa Parar cuando termines</span>
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => void studio.stop()}>
+                <Square size={12} fill="currentColor" /> Parar
+              </button>
+            </div>
+          )}
+
           {dropMode && (
             <div className="score-drop-banner glass" role="status">
               <span>
@@ -1040,6 +1122,18 @@ export function ScoreView() {
 
           {/* El Libro de Partituras abierto */}
           <section className={`score-book-frame ${canSpread ? 'is-spread' : 'is-single'}`} ref={bookRef} aria-label="Libro de partituras abierto">
+            {countInBeat !== null && (
+              <div className="score-countin-overlay" role="status" aria-live="assertive" data-testid="score-countin-overlay">
+                <div className="score-countin-card glass">
+                  <span className="eyebrow">METRÓNOMO · PREPÁRATE</span>
+                  <strong className="score-countin-num">{countInBeat}</strong>
+                  <p>Al terminar la cuenta de 3, empieza a tocar</p>
+                  <button type="button" className="btn btn-quiet btn-sm" onClick={() => void studio.stop()}>
+                    <X size={13} /> Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
             {canSpread ? (
               <div className="score-book-spread">
                 {/* PÁGINA IZQUIERDA */}
@@ -1079,6 +1173,7 @@ export function ScoreView() {
                         fxHits={song.fxHits}
                         interactive
                         ariaLabel={`Página izquierda de ${song.title}`}
+                        dragSelectEnabled={tool === 'select' && !dropMode}
                         onMeasureClick={handleMeasureClick}
                         onMeasureRange={handleMeasureRange}
                         onNotePointerDown={(noteId, event) => {
@@ -1126,6 +1221,7 @@ export function ScoreView() {
                         fxHits={song.fxHits}
                         interactive
                         ariaLabel={`Página derecha de ${song.title}`}
+                        dragSelectEnabled={tool === 'select' && !dropMode}
                         onMeasureClick={handleMeasureClick}
                         onMeasureRange={handleMeasureRange}
                         onNotePointerDown={(noteId, event) => {
@@ -1211,6 +1307,7 @@ export function ScoreView() {
                             fxHits={item.id === displayTracks[0].id ? song.fxHits : undefined}
                             interactive={isCurrent}
                             ariaLabel={`Partitura editable de ${item.name}`}
+                            dragSelectEnabled={isCurrent && tool === 'select' && !dropMode}
                             onMeasureClick={handleMeasureClick}
                         onMeasureRange={handleMeasureRange}
                             onNotePointerDown={(noteId, event) => {
@@ -1298,13 +1395,211 @@ export function ScoreView() {
           )}
         </div>
 
-        {/* MENÚ LATERAL AERO DE EDICIÓN (limpio, ordenado, plegable) */}
+        {/* MENÚ LATERAL AERO DE EDICIÓN (limpio, sencillo y claro) */}
         {showSideMenu && (
           <aside className="score-side-dock glass" aria-label="Menú lateral de edición">
-            {/* 1. Herramientas de escritura */}
+            {/* 1. Selección de fragmentos: clic y arrastrar sobre el pentagrama */}
+            <section className="side-section" aria-label="Edición de trozos">
+              <div className="side-section-head">
+                <span className="eyebrow">SELECCIÓN</span>
+                <span className="side-badge">
+                  Comp. {safeStartBar}{safeEndBar > safeStartBar ? `–${safeEndBar}` : ''} · {plural(selectedRangeNotes.length, 'nota', 'notas')}
+                </span>
+              </div>
+              <p className="side-micro-tip">Arrastra con el ratón sobre cualquier pentagrama para seleccionar un fragmento.</p>
+
+              <div className="side-primary-pair">
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => void studio.playRange(safeStartBar, safeEndBar)}>
+                  <Play size={13} fill="currentColor" /> Escuchar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => void studio.punchInRecord(safeStartBar, safeEndBar, punchReplace, 3)}
+                  title="Cuenta atrás de 3 con metrónomo y vuelve a grabar solo este fragmento"
+                >
+                  <RotateCcw size={13} /> Regrabar
+                </button>
+              </div>
+
+              <div className="side-action-grid" role="group" aria-label="Copiar, cortar, pegar y borrar">
+                <button type="button" className="side-act-btn" onClick={copySelectedRange} title="Copiar fragmento (Ctrl+C)">
+                  <Copy size={13} /> Copiar
+                </button>
+                <button type="button" className="side-act-btn" onClick={() => void cutSelectedRange()} title="Cortar fragmento (Ctrl+X)">
+                  <Scissors size={13} /> Cortar
+                </button>
+                <button
+                  type="button"
+                  className={`side-act-btn ${dropMode === 'paste' ? 'is-active' : ''}`}
+                  disabled={!clipboard}
+                  onClick={() => setDropMode((m) => (m === 'paste' ? null : 'paste'))}
+                  title="Pulsa y haz clic en el compás donde quieras pegar"
+                >
+                  <ClipboardPaste size={13} /> Pegar en…
+                </button>
+                <button
+                  type="button"
+                  className="side-act-btn is-danger"
+                  disabled={selectedRangeNotes.length === 0}
+                  onClick={() => void clearSelectedRange()}
+                  title="Borrar las notas del fragmento seleccionado (Supr)"
+                >
+                  <Trash2 size={13} /> Borrar
+                </button>
+              </div>
+
+              {clipboard && (
+                <div className="side-clipboard-box">
+                  <div className="side-clipboard-top">
+                    <span>Copiado · {clipboard.sourceLabel}</span>
+                    <small>{clipboard.notes.length} n.</small>
+                  </div>
+                  <div className="side-clipboard-actions">
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => void pasteClipboardAtBar(safeStartBar)}>
+                      Pegar en comp. {safeStartBar}
+                    </button>
+                    <label className="side-check-mini" title="Si está marcado reemplaza las notas existentes en destino">
+                      <input type="checkbox" checked={pasteReplace} onChange={(e) => setPasteReplace(e.target.checked)} />
+                      <span>Reempl.</span>
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className={`btn btn-sm btn-block ${workspace.ui.loopEnabled ? 'btn-primary' : 'btn-quiet'}`}
+                aria-pressed={workspace.ui.loopEnabled}
+                onClick={() => void studio.toggleLoop()}
+                title="Repetir el fragmento seleccionado en bucle"
+                data-testid="score-loop-range"
+              >
+                <Repeat2 size={13} /> {workspace.ui.loopEnabled ? `Bucle activo · comp. ${safeStartBar}–${safeEndBar}` : 'Repetir este trozo en bucle'}
+              </button>
+
+              <button
+                type="button"
+                className="side-more-toggle"
+                aria-expanded={showMoreTools}
+                onClick={() => setShowMoreTools((v) => !v)}
+              >
+                <span>Más opciones</span>
+                <ChevronDown size={13} className={showMoreTools ? 'is-open' : ''} />
+              </button>
+
+              {showMoreTools && (
+                <div className="side-more-panel">
+                  <div className="side-range-row">
+                    <label className="fragment-num">
+                      <span>Comp.</span>
+                      <input
+                        type="number"
+                        min={1}
+                        max={measureCount}
+                        value={safeStartBar}
+                        onChange={(e) => {
+                          const v = clamp(Number(e.target.value) || 1, 1, measureCount);
+                          setSelStartBar(v);
+                          if (v > selEndBar) setSelEndBar(v);
+                        }}
+                        aria-label="Compás inicial del trozo"
+                      />
+                    </label>
+                    <span className="side-range-dash">—</span>
+                    <label className="fragment-num">
+                      <input
+                        type="number"
+                        min={safeStartBar}
+                        max={measureCount}
+                        value={safeEndBar}
+                        onChange={(e) => setSelEndBar(clamp(Number(e.target.value) || safeStartBar, safeStartBar, measureCount))}
+                        aria-label="Compás final del trozo"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="side-check-row">
+                    <input type="checkbox" checked={punchReplace} onChange={(e) => setPunchReplace(e.target.checked)} />
+                    <span>Reemplazar notas al regrabar</span>
+                  </label>
+
+                  <div className="side-action-grid">
+                    <button
+                      type="button"
+                      className={`side-act-btn ${dropMode === 'move' ? 'is-active' : ''}`}
+                      disabled={selectedRangeNotes.length === 0}
+                      onClick={() => setDropMode((m) => (m === 'move' ? null : 'move'))}
+                    >
+                      <MoveRight size={13} /> Mover a…
+                    </button>
+                    <button type="button" className="side-act-btn" onClick={() => void duplicateSelectedRange()}>
+                      <CopyPlus size={13} /> Duplicar
+                    </button>
+                    <button
+                      type="button"
+                      className="side-act-btn"
+                      disabled={safeStartBar <= 1 || selectedRangeNotes.length === 0}
+                      onClick={() => void moveSelectedRangeToBar(safeStartBar - 1)}
+                    >
+                      <ArrowLeft size={13} /> −1 comp.
+                    </button>
+                    <button
+                      type="button"
+                      className="side-act-btn"
+                      disabled={selectedRangeNotes.length === 0}
+                      onClick={() => void moveSelectedRangeToBar(safeStartBar + 1)}
+                    >
+                      +1 comp. <ArrowRight size={13} />
+                    </button>
+                  </div>
+
+                  <div className="side-transpose-row" role="group" aria-label="Transponer trozo">
+                    <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(-12)}>−8va</button>
+                    <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(-1)}>−1</button>
+                    <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(1)}>+1</button>
+                    <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(12)}>+8va</button>
+                  </div>
+
+                  <div className="side-lines-bar" role="group" aria-label="Líneas por página">
+                    <span>Líneas</span>
+                    <div>
+                      {LINE_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          className={visibleLines === opt.value ? 'is-active' : ''}
+                          onClick={() => {
+                            setPageRow(0);
+                            void dispatch({ type: 'ui.set', patch: { scoreVisibleLines: opt.value } });
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="side-action-grid">
+                    <button
+                      type="button"
+                      className={`side-act-btn ${multiTrack ? 'is-active' : ''}`}
+                      onClick={() => void dispatch({ type: 'ui.set', patch: { scoreMultiTrack: !multiTrack } })}
+                    >
+                      <Layers size={13} /> {multiTrack ? `Capas (${song.tracks.length})` : 'Ver capas'}
+                    </button>
+                    <button type="button" className="side-act-btn" onClick={() => void saveRangeAsLoopBlock()}>
+                      <Blocks size={13} /> Guardar bloque
+                    </button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* 2. Editar a mano */}
             <section className="side-section">
               <div className="side-section-head">
-                <span className="eyebrow">EDICIÓN</span>
+                <span className="eyebrow">EDITAR A MANO</span>
                 <span className="side-hint">V · B · E</span>
               </div>
               <div className="side-tool-grid" role="group" aria-label="Herramienta de edición">
@@ -1322,180 +1617,39 @@ export function ScoreView() {
                 </button>
               </div>
 
-              <div className="side-dur-row" role="group" aria-label="Figura de nota">
-                {DURATION_OPTIONS.map((option, i) => (
-                  <button
-                    key={option.beats}
-                    type="button"
-                    className={`side-dur-btn ${durationBeats === option.beats ? 'is-active' : ''}`}
-                    aria-pressed={durationBeats === option.beats}
-                    aria-label={`${option.label} (${option.short})`}
-                    title={`${option.label} · tecla ${i + 1}`}
-                    onClick={() => setDurationBeats(option.beats)}
-                  >
-                    {option.short}
-                  </button>
-                ))}
-              </div>
-
-              <label className="side-inline-select">
-                <span>Rejilla</span>
-                <span className="select-wrap">
-                  <select value={editSnap} onChange={(e) => setEditSnap(e.target.value as EditSnap)} aria-label="Rejilla de edición">
-                    {SNAP_OPTIONS.map((s) => (
-                      <option key={s.id} value={s.id}>{s.label}</option>
+              {tool === 'pencil' && (
+                <>
+                  <div className="side-dur-row" role="group" aria-label="Figura de nota">
+                    {DURATION_OPTIONS.map((option, i) => (
+                      <button
+                        key={option.beats}
+                        type="button"
+                        className={`side-dur-btn ${durationBeats === option.beats ? 'is-active' : ''}`}
+                        aria-pressed={durationBeats === option.beats}
+                        aria-label={`${option.label} (${option.short})`}
+                        title={`${option.label} · tecla ${i + 1}`}
+                        onClick={() => setDurationBeats(option.beats)}
+                      >
+                        {option.short}
+                      </button>
                     ))}
-                  </select>
-                  <ChevronDown size={12} aria-hidden="true" />
-                </span>
-              </label>
-            </section>
-
-            {/* 2. Trozos: Tocar, Corregir, Copiar, Mover y Duplicar */}
-            <section className="side-section" aria-label="Edición de trozos">
-              <div className="side-section-head">
-                <span className="eyebrow">TROZO SELECCIONADO</span>
-                <span className="side-badge">{plural(selectedRangeNotes.length, 'nota', 'notas')}</span>
-              </div>
-
-              <div className="side-range-row">
-                <label className="fragment-num">
-                  <span>Comp.</span>
-                  <input
-                    type="number"
-                    min={1}
-                    max={measureCount}
-                    value={safeStartBar}
-                    onChange={(e) => {
-                      const v = clamp(Number(e.target.value) || 1, 1, measureCount);
-                      setSelStartBar(v);
-                      if (v > selEndBar) setSelEndBar(v);
-                    }}
-                    aria-label="Compás inicial del trozo"
-                  />
-                </label>
-                <span className="side-range-dash">—</span>
-                <label className="fragment-num">
-                  <input
-                    type="number"
-                    min={safeStartBar}
-                    max={measureCount}
-                    value={safeEndBar}
-                    onChange={(e) => setSelEndBar(clamp(Number(e.target.value) || safeStartBar, safeStartBar, measureCount))}
-                    aria-label="Compás final del trozo"
-                  />
-                </label>
-              </div>
-
-              <div className="side-primary-pair">
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => void studio.playRange(safeStartBar, safeEndBar)}>
-                  <Play size={13} fill="currentColor" /> Tocar
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => void studio.punchInRecord(safeStartBar, safeEndBar, punchReplace)}>
-                  <RotateCcw size={13} /> Corregir
-                </button>
-              </div>
-
-              <button
-                type="button"
-                className={`btn btn-sm btn-block ${workspace.ui.loopEnabled ? 'btn-primary' : 'btn-secondary'}`}
-                aria-pressed={workspace.ui.loopEnabled}
-                onClick={() => void studio.toggleLoop()}
-                title="Repetir el trozo seleccionado una y otra vez mientras tocas o corriges"
-                data-testid="score-loop-range"
-              >
-                <Repeat2 size={13} /> {workspace.ui.loopEnabled ? `Bucle activo · comp. ${safeStartBar}–${safeEndBar}` : 'Repetir este trozo en bucle'}
-              </button>
-
-              <label className="side-check-row">
-                <input type="checkbox" checked={punchReplace} onChange={(e) => setPunchReplace(e.target.checked)} />
-                <span>Reemplazar notas al regrabar</span>
-              </label>
-
-              <div className="side-action-grid" role="group" aria-label="Copiar y mover trozos">
-                <button type="button" className="side-act-btn" onClick={copySelectedRange} title="Copiar trozo (Ctrl+C)">
-                  <Copy size={13} /> Copiar
-                </button>
-                <button type="button" className="side-act-btn" onClick={() => void cutSelectedRange()} title="Cortar trozo (Ctrl+X)">
-                  <Scissors size={13} /> Cortar
-                </button>
-                <button
-                  type="button"
-                  className={`side-act-btn ${dropMode === 'paste' ? 'is-active' : ''}`}
-                  disabled={!clipboard}
-                  onClick={() => setDropMode((m) => (m === 'paste' ? null : 'paste'))}
-                  title="Haz clic aquí y luego en cualquier compás del libro para pegar el trozo"
-                >
-                  <ClipboardPaste size={13} /> Pegar en…
-                </button>
-                <button
-                  type="button"
-                  className={`side-act-btn ${dropMode === 'move' ? 'is-active' : ''}`}
-                  disabled={selectedRangeNotes.length === 0}
-                  onClick={() => setDropMode((m) => (m === 'move' ? null : 'move'))}
-                  title="Haz clic aquí y luego en el compás destino para mover el trozo entero"
-                >
-                  <MoveRight size={13} /> Mover a…
-                </button>
-                <button
-                  type="button"
-                  className="side-act-btn"
-                  disabled={safeStartBar <= 1 || selectedRangeNotes.length === 0}
-                  onClick={() => void moveSelectedRangeToBar(safeStartBar - 1)}
-                  title="Desplazar el trozo 1 compás a la izquierda (Alt+←)"
-                >
-                  <ArrowLeft size={13} /> −1 comp.
-                </button>
-                <button
-                  type="button"
-                  className="side-act-btn"
-                  disabled={selectedRangeNotes.length === 0}
-                  onClick={() => void moveSelectedRangeToBar(safeStartBar + 1)}
-                  title="Desplazar el trozo 1 compás a la derecha (Alt+→)"
-                >
-                  +1 comp. <ArrowRight size={13} />
-                </button>
-              </div>
-
-              {clipboard && (
-                <div className="side-clipboard-box">
-                  <div className="side-clipboard-top">
-                    <span>Portapapeles · {clipboard.sourceLabel}</span>
-                    <small>{clipboard.notes.length} n.</small>
                   </div>
-                  <div className="side-clipboard-actions">
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => void pasteClipboardAtBar(safeStartBar)}>
-                      Pegar en comp. {safeStartBar}
-                    </button>
-                    <label className="side-check-mini" title="Si está marcado borra las notas existentes en los compases destino">
-                      <input type="checkbox" checked={pasteReplace} onChange={(e) => setPasteReplace(e.target.checked)} />
-                      <span>Reempl.</span>
-                    </label>
-                  </div>
-                </div>
+                  <label className="side-inline-select">
+                    <span>Rejilla</span>
+                    <span className="select-wrap">
+                      <select value={editSnap} onChange={(e) => setEditSnap(e.target.value as EditSnap)} aria-label="Rejilla de edición">
+                        {SNAP_OPTIONS.map((s) => (
+                          <option key={s.id} value={s.id}>{s.label}</option>
+                        ))}
+                      </select>
+                      <ChevronDown size={12} aria-hidden="true" />
+                    </span>
+                  </label>
+                </>
               )}
-
-              <div className="side-transpose-row" role="group" aria-label="Transponer trozo">
-                <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(-12)} title="Bajar 1 octava el trozo">−8va</button>
-                <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(-1)} title="Bajar 1 semitono">−1</button>
-                <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(1)} title="Subir 1 semitono">+1</button>
-                <button type="button" className="side-mini-btn" onClick={() => void transposeSelectedRange(12)} title="Subir 1 octava el trozo">+8va</button>
-              </div>
-
-              <div className="side-foot-pair">
-                <button type="button" className="side-mini-btn" onClick={() => void duplicateSelectedRange()} title="Duplicar justo a continuación (Ctrl+D)">
-                  <CopyPlus size={12} /> Duplicar
-                </button>
-                <button type="button" className="side-mini-btn" onClick={() => void saveRangeAsLoopBlock()} title="Guardar como bloque reutilizable para loops">
-                  <Blocks size={12} /> Bloque
-                </button>
-                <button type="button" className="side-mini-btn is-danger" onClick={() => void clearSelectedRange()} title="Vaciar las notas de este trozo">
-                  <Trash2 size={12} /> Vaciar
-                </button>
-              </div>
             </section>
 
-            {/* 3. Nota seleccionada (aparece al hacer clic en una nota) */}
+            {/* 3. Nota seleccionada o Pista y sonido */}
             {selectedNote ? (
               <section className="side-section inspector-note">
                 <div className="inspector-head">
@@ -1524,7 +1678,7 @@ export function ScoreView() {
                 </div>
                 <div className="inspector-fields">
                   <div className="field">
-                    <span>Intensidad (Velocity)</span>
+                    <span>Intensidad</span>
                     <div className="velocity-row">
                       <input
                         type="range"
@@ -1566,18 +1720,9 @@ export function ScoreView() {
                       onCommit={(value) => void updateNote(selectedNote.id, { durationBeats: quantize(value, snapBeats, 'round') || snapBeats })}
                     />
                   </div>
-                  <div className="inspector-step-row">
-                    <button type="button" className="btn btn-quiet btn-sm" onClick={() => void updateNote(selectedNote.id, { startBeat: Math.max(0, selectedNote.startBeat - snapBeats) })}>
-                      ← Mover
-                    </button>
-                    <button type="button" className="btn btn-quiet btn-sm" onClick={() => void updateNote(selectedNote.id, { startBeat: selectedNote.startBeat + snapBeats })}>
-                      Mover →
-                    </button>
-                  </div>
                 </div>
               </section>
             ) : (
-              /* 4. Pista y sonido (compacto y elegante) */
               <section className="side-section inspector-track">
                 <div className="inspector-head">
                   <div>
@@ -1586,32 +1731,6 @@ export function ScoreView() {
                   </div>
                   <span className="color-dot color-dot-large" style={{ background: track.color }} />
                 </div>
-                <div className="clef-switch" role="group" aria-label="Clave de la pista">
-                  <button type="button" aria-label="Clave de Sol" className={track.clef === 'treble' ? 'is-active' : ''} aria-pressed={track.clef === 'treble'} onClick={() => void updateTrack({ clef: 'treble' })}>
-                    𝄞 Sol
-                  </button>
-                  <button type="button" aria-label="Clave de Fa" className={track.clef === 'bass' ? 'is-active' : ''} aria-pressed={track.clef === 'bass'} onClick={() => void updateTrack({ clef: 'bass' })}>
-                    𝄢 Fa
-                  </button>
-                </div>
-                <label className="field">
-                  <span>Efecto de biblioteca</span>
-                  <span className="select-wrap">
-                    <select
-                      value={track.fxPresetId ?? ''}
-                      onChange={(e) => void updateTrack({ fxPresetId: e.target.value || null })}
-                      aria-label="Efecto de biblioteca para la pista"
-                    >
-                      <option value="">Sin efecto (directo)</option>
-                      {FX_LIBRARY.map((fx) => (
-                        <option key={fx.id} value={fx.id}>
-                          {fx.name} · {fx.category}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={13} aria-hidden="true" />
-                  </span>
-                </label>
                 <div className="side-instrument-pill">
                   <div>
                     <strong>{instrument.name}</strong>
@@ -1626,12 +1745,41 @@ export function ScoreView() {
                     <SlidersHorizontal size={13} />
                   </button>
                 </div>
+                <div className="clef-switch" role="group" aria-label="Clave de la pista">
+                  <button type="button" aria-label="Clave de Sol" className={track.clef === 'treble' ? 'is-active' : ''} aria-pressed={track.clef === 'treble'} onClick={() => void updateTrack({ clef: 'treble' })}>
+                    𝄞 Sol
+                  </button>
+                  <button type="button" aria-label="Clave de Fa" className={track.clef === 'bass' ? 'is-active' : ''} aria-pressed={track.clef === 'bass'} onClick={() => void updateTrack({ clef: 'bass' })}>
+                    𝄢 Fa
+                  </button>
+                </div>
+                <button type="button" className="btn btn-secondary btn-sm btn-block" onClick={() => void addChordLayerBelow()}>
+                  <Plus size={13} /> Añadir acordes debajo
+                </button>
+                <label className="field">
+                  <span>Efecto</span>
+                  <span className="select-wrap">
+                    <select
+                      value={track.fxPresetId ?? ''}
+                      onChange={(e) => void updateTrack({ fxPresetId: e.target.value || null })}
+                      aria-label="Efecto de biblioteca para la pista"
+                    >
+                      <option value="">Sin efecto (directo)</option>
+                      {FX_LIBRARY.map((fx) => (
+                        <option key={fx.id} value={fx.id}>
+                          {fx.name}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} aria-hidden="true" />
+                  </span>
+                </label>
                 <button
                   type="button"
                   className="btn btn-quiet btn-sm btn-block"
                   onClick={() => openModal({ type: 'song-settings', songId: song.id })}
                 >
-                  Ajustes de canción ({song.timeSignature.numerator}/{song.timeSignature.denominator} · {song.bpm} BPM)
+                  Compás {song.timeSignature.numerator}/{song.timeSignature.denominator} · {song.bpm} BPM
                 </button>
               </section>
             )}
@@ -1643,5 +1791,5 @@ export function ScoreView() {
 }
 
 function labelForTool(tool: ScoreTool): string {
-  return tool === 'pencil' ? 'Lápiz · clic en pentagrama para escribir' : tool === 'erase' ? 'Borrador · clic en nota para borrar' : 'Selección · arrastra sobre los números de compás para marcar un trozo';
+  return tool === 'pencil' ? 'Lápiz · clic en pentagrama para escribir' : tool === 'erase' ? 'Borrador · clic en nota para borrar' : 'Selección · haz clic y arrastra sobre los pentagramas';
 }

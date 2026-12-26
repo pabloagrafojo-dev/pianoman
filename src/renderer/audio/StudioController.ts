@@ -134,6 +134,8 @@ function initialSnapshot(): LiveSnapshot {
     lastMidiEvent: null,
     midiLearnActive: false,
     punchIn: null,
+    countInBeat: null,
+    countInTotal: 3,
     updatedAt: Date.now(),
   };
 }
@@ -154,6 +156,10 @@ export class StudioController {
   private recording = false;
   private preparing = false;
   private prepareToken = 0;
+  private countInBeat: number | null = null;
+  private countInTotal = 3;
+  private countInTimers: number[] = [];
+  private autoExpandPending = false;
   private renderFileCounter = 0;
   private playheadBeat = 0;
   private anchorBeat = 0;
@@ -289,6 +295,8 @@ export class StudioController {
       lastMidiEvent: this.lastMidiEvent,
       midiLearnActive: Boolean(this.midiLearnCallback),
       punchIn: this.punchIn,
+      countInBeat: this.countInBeat,
+      countInTotal: this.countInTotal,
       updatedAt: Date.now(),
     };
   }
@@ -333,6 +341,9 @@ export class StudioController {
     const total = this.songEnd();
     if (loop.enabled && loop.end > loop.start && raw >= loop.end) {
       return loop.start + ((raw - loop.start) % (loop.end - loop.start));
+    }
+    if (this.recording && !loop.enabled && !this.punchIn) {
+      return Math.max(0, raw);
     }
     return clamp(raw, 0, Math.max(0, total));
   }
@@ -758,10 +769,18 @@ export class StudioController {
     });
   }
 
+  private clearCountInTimers(): void {
+    for (const id of this.countInTimers) window.clearTimeout(id);
+    this.countInTimers = [];
+    this.countInBeat = null;
+  }
+
   private finishTransport(kind: StopKind, atBeat: number): void {
-    // Invalida cualquier play() que siga esperando la carga de instrumentos/audio.
+    // Invalida cualquier play() o cuenta atrás que siga esperando.
     this.prepareToken += 1;
     this.preparing = false;
+    this.clearCountInTimers();
+    this.autoExpandPending = false;
     if (this.recording) {
       this.stopRecordingInternal(kind === 'finish' ? 'end' : kind, atBeat);
     }
@@ -958,13 +977,33 @@ export class StudioController {
       void this.startBackingAt(newBeat, loop);
     }
 
-    if (!loop.enabled && raw >= total) {
+    if (!loop.enabled && this.recording && !this.punchIn) {
+      // Grabación continua en libro: amplía el libro automáticamente antes de llegar al final
+      // para que nunca corte la interpretación hasta que el músico pulse Parar.
+      if (raw >= total - barLen && !this.autoExpandPending && song.measures < 512 && ws.ui.activeProjectId) {
+        this.autoExpandPending = true;
+        const nextMeasures = Math.min(512, song.measures + 4);
+        void this.bridge
+          .command({
+            type: 'song.update',
+            projectId: ws.ui.activeProjectId,
+            songId: song.id,
+            patch: { measures: nextMeasures },
+          })
+          .finally(() => {
+            this.autoExpandPending = false;
+          });
+      }
+    } else if (!loop.enabled && raw >= total) {
       this.finishTransport('finish', total);
       return;
     }
 
     const now = ctx.currentTime;
-    const horizon = Math.min(raw + LOOKAHEAD_SECONDS / spb, loop.enabled ? loop.end : total);
+    const horizon =
+      this.recording && !loop.enabled && !this.punchIn
+        ? raw + LOOKAHEAD_SECONDS / spb
+        : Math.min(raw + LOOKAHEAD_SECONDS / spb, loop.enabled ? loop.end : total);
     if (horizon > this.scheduledUntilBeat + 1e-4) {
       const from = this.scheduledUntilBeat;
       const to = horizon;
@@ -1090,10 +1129,171 @@ export class StudioController {
   }
 
   /**
+   * Inicia una grabación con cuenta atrás de metrónomo (por defecto 3 pulsos: 3, 2, 1)
+   * y sigue escribiendo en la partitura hasta que el usuario pulse Parar (o termine el trozo si es retoma).
+   */
+  async startRecordingWithCountIn(options?: {
+    countInBeats?: number;
+    startBeat?: number;
+    enableMetronome?: boolean;
+    punchIn?: { startBar: number; endBar: number; replace: boolean };
+  }): Promise<void> {
+    const countBeats = clamp(Math.round(options?.countInBeats ?? 3), 0, 8);
+    if (this.playing || this.recording || this.preparing || this.countInBeat !== null) {
+      await this.stop();
+    }
+    const ws = this.workspace;
+    const song = activeSongOf(ws);
+    const track = activeTrackOf(ws);
+    if (!ws || !song || !track || !ws.ui.activeProjectId) {
+      this.reportError('Elige un proyecto, una canción y una pista antes de grabar.');
+      return;
+    }
+
+    if (options?.enableMetronome && !ws.settings.metronome) {
+      await this.bridge.command({ type: 'settings.update', patch: { metronome: true } });
+    }
+    if (options?.punchIn && ws.ui.loopEnabled) {
+      await this.bridge.command({ type: 'ui.set', patch: { loopEnabled: false } });
+    }
+
+    const barLen = beatsPerBar(song.timeSignature);
+    const maxBars = Math.max(1, song.measures);
+    let targetStartBeat = options?.startBeat ?? this.playheadBeat;
+    let activePunch: { startBar: number; endBar: number; replace: boolean } | null = null;
+    if (options?.punchIn) {
+      const s = clamp(Math.round(options.punchIn.startBar), 1, maxBars);
+      const e = clamp(Math.round(options.punchIn.endBar), s, maxBars);
+      targetStartBeat = (s - 1) * barLen;
+      activePunch = { startBar: s, endBar: e, replace: options.punchIn.replace };
+    }
+
+    const attempt = ++this.prepareToken;
+    const isCurrent = () => this.prepareToken === attempt;
+    this.preparing = true;
+    this.playheadBeat = Math.max(0, targetStartBeat);
+    this.emit(true);
+
+    try {
+      const ctx = await this.engine.ensureContext();
+      if (!isCurrent()) return;
+      const latestWs = this.workspace ?? ws;
+      const latestSong = activeSongOf(latestWs) ?? song;
+      this.engine.attachWorkspace(latestWs);
+      const instrumentMap = new Map<string, Instrument>();
+      for (const tr of latestSong.tracks) instrumentMap.set(tr.instrumentId, this.resolveInstrument(latestWs, tr.instrumentId));
+      await Promise.all([...instrumentMap.values()].map((instrument) => this.engine.prepareInstrument(instrument)));
+      if (!isCurrent()) return;
+
+      if (countBeats <= 0) {
+        this.preparing = false;
+        if (activePunch?.replace && ws.ui.activeProjectId) {
+          await this.bridge.command({
+            type: 'note.deleteRange',
+            projectId: ws.ui.activeProjectId,
+            songId: song.id,
+            trackId: track.id,
+            startBeat: (activePunch.startBar - 1) * barLen,
+            endBeat: activePunch.endBar * barLen,
+          });
+        }
+        this.punchIn = activePunch;
+        await this.play(true);
+        return;
+      }
+
+      const spb = 60 / clamp(latestSong.bpm, 30, 300);
+      const t0 = ctx.currentTime + 0.06;
+      const startCtxTime = t0 + countBeats * spb;
+      this.countInTotal = countBeats;
+      this.countInBeat = countBeats;
+      this.emit(true);
+      this.logEvent('recording.countIn', { beats: countBeats, bpm: latestSong.bpm, startBeat: targetStartBeat });
+
+      // Programar clics de metrónomo precisos en Web Audio: 3 (acento), 2, 1.
+      for (let i = 0; i < countBeats; i++) {
+        this.engine.scheduleClick(t0 + i * spb, i === 0);
+        const remaining = countBeats - i;
+        const delayMs = Math.max(0, Math.round((t0 + i * spb - ctx.currentTime) * 1000));
+        if (i > 0) {
+          const timer = window.setTimeout(() => {
+            if (!isCurrent()) return;
+            this.countInBeat = remaining;
+            this.emit(true);
+          }, delayMs);
+          this.countInTimers.push(timer);
+        }
+      }
+
+      const launchMs = Math.max(0, Math.round((startCtxTime - ctx.currentTime - 0.02) * 1000));
+      const launchTimer = window.setTimeout(() => {
+        if (!isCurrent()) return;
+        this.clearCountInTimers();
+        const curWs = this.workspace;
+        const curSong = activeSongOf(curWs);
+        const curTrack = activeTrackOf(curWs);
+        if (!curWs || !curSong || !curTrack || this.engine.getContext() !== ctx) {
+          this.preparing = false;
+          this.emit(true);
+          return;
+        }
+        if (activePunch?.replace && curWs.ui.activeProjectId) {
+          const curBarLen = beatsPerBar(curSong.timeSignature);
+          void this.bridge.command({
+            type: 'note.deleteRange',
+            projectId: curWs.ui.activeProjectId,
+            songId: curSong.id,
+            trackId: curTrack.id,
+            startBeat: (activePunch.startBar - 1) * curBarLen,
+            endBeat: activePunch.endBar * curBarLen,
+          });
+        }
+        const loop = this.computeLoop(curWs);
+        this.loopState = loop;
+        const start = Math.max(0, targetStartBeat);
+        this.anchorBeat = start;
+        this.anchorCtxTime = Math.max(startCtxTime, ctx.currentTime + 0.01);
+        this.scheduledUntilBeat = start;
+        this.metronomeUntilBeat = start;
+        this.scheduledVoices = [];
+        this.playGeneration += 1;
+        this.playing = true;
+        this.preparing = false;
+        this.punchIn = activePunch;
+        this.recordContext = null;
+        this.armRecordingInternal();
+        void this.startBackingAt(start, loop);
+        this.logEvent('transport.play', { songId: curSong.id, beat: start, bpm: curSong.bpm, recording: true, countIn: countBeats });
+        this.scheduleTick();
+        this.startAnimation();
+        this.emit(true);
+        this.tick();
+      }, launchMs);
+      this.countInTimers.push(launchTimer);
+    } catch (error) {
+      if (!isCurrent()) return;
+      this.clearCountInTimers();
+      this.preparing = false;
+      this.playing = false;
+      this.punchIn = null;
+      this.reportError(`No se pudo iniciar la cuenta atrás de grabación: ${errorText(error)}`);
+      this.emit(true);
+    }
+  }
+
+  /**
    * Retoma / Punch-in: vuelve a tocar y grabar únicamente el trozo [startBar..endBar].
    * Si `replace` es true, borra las notas previas de ese trozo antes de grabar.
    */
-  async punchInRecord(startBar: number, endBar: number, replace = true): Promise<void> {
+  async punchInRecord(startBar: number, endBar: number, replace = true, countInBeats = 0): Promise<void> {
+    if (countInBeats > 0) {
+      await this.startRecordingWithCountIn({
+        countInBeats,
+        enableMetronome: true,
+        punchIn: { startBar, endBar, replace },
+      });
+      return;
+    }
     const ws = this.workspace;
     const song = activeSongOf(ws);
     const track = activeTrackOf(ws);

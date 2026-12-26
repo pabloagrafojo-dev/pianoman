@@ -1,6 +1,19 @@
 # PianoMan · verificación de entrega
 
-Fecha de la verificación 1.2.0: 23 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
+Fecha de la verificación 1.4.0: 26 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
+
+## Verificación 1.4.0 · 26 de diciembre de 2026
+
+| Comprobación | Resultado |
+|---|---|
+| TypeScript estricto (`npm run typecheck`) | **0 errores** |
+| Pruebas unitarias (`npm test`) | **10 archivos · 55/55** (incluye `tests/chords-mcp.test.ts`) |
+| E2E principal (`node tests/e2e.mjs`) | **18/18**, 0 errores de consola/renderer |
+| E2E controles y biblioteca (`scripts/e2e-controls.mjs`) | **8/8** |
+| E2E Orquesta (`scripts/e2e-orchestra.mjs`) | **7/7** |
+| Build de renderer, proceso principal y empaquetado 1.4.0 | **OK** (`PianoMan-Portable-1.4.0.exe` y `PianoMan-Setup-1.4.0.exe`) |
+
+La versión 1.4.0 añade el flujo de **Libro en blanco** con botón **Start** (cuenta atrás de 3 pulsos con metrónomo y ampliación automática de compases mientras tocas hasta pulsar Parar), selección directa por **clic + arrastrar sobre los pentagramas**, panel lateral Aero simplificado y **23 herramientas MCP** (añadiendo `add_chords`, `delete_notes_range`, `create_song`, `apply_orchestra_template`, nombres de nota `"D4"`/`"Bb3"` y `harmonicOverview` compás a compás en `get_orchestra_brief`). El render WAV por MCP sobre una sesión con acordes y cuerdas generados por IA produjo señal verificada (`peak 0.7737`).
 
 ## Verificación 1.3.0 · 26 de diciembre de 2026
 
