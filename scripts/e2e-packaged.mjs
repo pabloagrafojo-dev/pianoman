@@ -23,9 +23,11 @@ page.on('pageerror', (error) => logs.push(error.stack || error.message));
 await page.waitForSelector('.hub', { timeout: 30000 });
 await page.waitForTimeout(900);
 const hubText = await page.locator('.hub').innerText();
+const mcp = JSON.parse(readFileSync(path.join(dataDir, 'mcp.json'), 'utf8'));
+const mcpPort = new URL(mcp.url).port;
 assert.match(hubText, /Elige un proyecto/);
 assert.match(hubText, /97/);
-assert.match(hubText, /MCP.*8765/);
+assert.match(hubText, new RegExp(`MCP.*${mcpPort}`));
 console.log('✓ App empaquetada abre el inicio con recursos y banco incluidos');
 
 await page.locator('button[aria-label^="Abrir el proyecto"]').first().click();
@@ -43,7 +45,6 @@ await page.locator('button[aria-label="Detener"]').click();
 await page.waitForTimeout(350);
 console.log('✓ Transporte y motor de audio funcionando en la app empaquetada', pos.replace(/\s+/g, ' '));
 
-const mcp = JSON.parse(readFileSync(path.join(dataDir, 'mcp.json'), 'utf8'));
 const response = await fetch(mcp.url, {
   method: 'POST',
   headers: { 'content-type': 'application/json', authorization: `Bearer ${mcp.token}` },

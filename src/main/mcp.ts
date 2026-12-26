@@ -555,7 +555,7 @@ const TOOL_DEFINITIONS = [
         projectId: { type: 'string' },
         songId: { type: 'string' },
         trackId: { type: 'string' },
-        view: { type: 'string', enum: ['hub', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'] },
+        view: { type: 'string', enum: ['hub', 'orchestra', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'] },
       },
       additionalProperties: false,
     },
@@ -1263,7 +1263,7 @@ export class PianoManMcp {
       case 'select_context': {
         const ids = resolveIds(ws, args);
         const view = optString(args, 'view');
-        const validViews = ['hub', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'];
+        const validViews = ['hub', 'orchestra', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'];
         if (view && !validViews.includes(view)) throw new Error(`Vista no válida: ${view}.`);
         const stop = await this.host.requestTransport('stop');
         if (!stop.ok) throw new Error(stop.error ?? 'No se pudo detener el transporte antes de cambiar de contexto.');

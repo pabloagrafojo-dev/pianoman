@@ -6,6 +6,7 @@ import {
   FileMusic,
   Library,
   Settings,
+  Users,
   SlidersVertical,
 } from 'lucide-react';
 import type { ViewId } from '../../shared/types';
@@ -14,11 +15,12 @@ import { studio, useStudioSelector } from '../state/studio';
 import { activeProject } from '../lib/selectors';
 
 const NAV: Array<{ view: Exclude<ViewId, 'hub'>; label: string; hint: string; Icon: typeof AudioLines }> = [
+  { view: 'orchestra', label: 'Orquesta', hint: 'Forma y dirige tu conjunto', Icon: Users },
   { view: 'studio', label: 'Estudio', hint: 'Toca y graba en directo', Icon: AudioLines },
   { view: 'score', label: 'Partitura', hint: 'Lee y edita las notas', Icon: FileMusic },
   { view: 'arranger', label: 'Bloques', hint: 'Loops, efectos y golpes', Icon: Blocks },
   { view: 'conductor', label: 'Guion', hint: 'Canciones e indicaciones', Icon: BookOpen },
-  { view: 'instruments', label: 'Instrumentos', hint: 'Orquesta, coro y taller', Icon: Library },
+  { view: 'instruments', label: 'Instrumentos', hint: 'Biblioteca y taller de sonido', Icon: Library },
   { view: 'mix', label: 'Mezcla', hint: 'Volúmenes y efectos', Icon: SlidersVertical },
 ];
 

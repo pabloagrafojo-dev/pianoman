@@ -158,7 +158,7 @@ for (const family of ['Orquesta y Coro', 'Teclados', 'Orquesta · Cuerdas', 'Gui
   assert.ok(chips.some((c) => c.includes(family)), `falta el filtro ${family}: ${chips.join(' | ')}`);
 }
 const firstCats = await page.locator('.instrument-cat').allTextContents();
-assert.equal(firstCats[0], 'Teclados');
+assert.equal(firstCats[0].trim(), 'Teclados');
 assert.equal((await page.locator('.instrument-card h3').first().innerText()).trim(), 'Piano Steinway D', 'Piano Steinway D debe abrir la biblioteca');
 await page.locator('.instrument-card').first().locator('.play-btn').click();
 await sleep(500);

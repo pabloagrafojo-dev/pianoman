@@ -6,6 +6,7 @@ import type {
   McpStatus,
   Workspace,
 } from '../../shared/types';
+import type { SectionId } from '../../shared/ensemble';
 
 export type ToastKind = 'info' | 'success' | 'error';
 export type SettingsTab = 'appearance' | 'midi' | 'mcp' | 'data';
@@ -18,6 +19,7 @@ export type AppModal =
   | { type: 'song-settings'; songId: string }
   | { type: 'delete-song'; songId: string }
   | { type: 'new-track' }
+  | { type: 'ensemble'; section?: SectionId }
   | { type: 'settings'; tab?: SettingsTab }
   | { type: 'catalog' }
   | { type: 'export' };

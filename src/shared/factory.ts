@@ -1,3 +1,4 @@
+import { audioQuality } from './ensemble';
 import type {
   Cue,
   Instrument,
@@ -61,6 +62,7 @@ export function instrumentsByFamily(instruments: Instrument[]): Array<{ category
           (a, b) =>
             Number(b.id === DEFAULT_INSTRUMENT_ID) - Number(a.id === DEFAULT_INSTRUMENT_ID) ||
             Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)) ||
+            audioQuality(b).score - audioQuality(a).score ||
             a.name.localeCompare(b.name, 'es'),
         ),
     }))

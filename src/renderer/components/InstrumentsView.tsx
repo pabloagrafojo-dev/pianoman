@@ -24,6 +24,7 @@ import {
 import type { Instrument } from '../../shared/types';
 import { INSTRUMENT_CATEGORIES } from '../../shared/builtinInstruments';
 import { getDefaultInstrument, instrumentsByFamily, newTrackId } from '../../shared/factory';
+import { QualityBadge } from './QualityBadge';
 import { ORCHESTRA_TEMPLATES, resolveTemplateInstrument, type OrchestraTemplate } from '../../shared/orchestra';
 import { useApp } from '../state/AppContext';
 import { studio } from '../state/studio';
@@ -433,7 +434,7 @@ export function InstrumentsView() {
                               </svg>
                             </div>
                             <div className="instrument-copy">
-                              <span className="instrument-cat">{inst.section ?? inst.category}</span>
+                              <span className="instrument-cat">{inst.section ?? inst.category} <QualityBadge instrument={inst} compact /></span>
                               <h3>{inst.name}</h3>
                               <p>{inst.description}</p>
                             </div>
@@ -499,7 +500,7 @@ export function InstrumentsView() {
                           </svg>
                         </div>
                         <div className="instrument-copy">
-                          <span className="instrument-cat">{inst.category}</span>
+                          <span className="instrument-cat">{inst.category} <QualityBadge instrument={inst} compact /></span>
                           <h3>{inst.name}</h3>
                           <p>{inst.description}</p>
                         </div>

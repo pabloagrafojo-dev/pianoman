@@ -188,6 +188,14 @@ export function StudioView() {
     }
   };
 
+  const handleMeasureRange = (fromBar: number, toBar: number) => {
+    const s = Math.min(fromBar, toBar);
+    const e = Math.max(fromBar, toBar);
+    setSelStartBar(s);
+    setSelEndBar(e);
+    void dispatch({ type: 'ui.set', patch: { loopStartBar: s, loopEndBar: e } });
+  };
+
   const saveSelectionAsLoop = async () => {
     const s = clamp(selStartBar, 1, measureCount);
     const e = clamp(selEndBar, s, measureCount);
@@ -392,7 +400,7 @@ export function StudioView() {
                 aria-label="Compás final del trozo"
               />
             </label>
-            <small className="fragment-tip">Clic en un número de compás (Shift+clic para extender)</small>
+            <small className="fragment-tip">Clic o arrastra sobre los números de compás</small>
           </div>
           <div className="fragment-bar-actions">
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void studio.playRange(safeStartBar, safeEndBar)}>
@@ -458,6 +466,7 @@ export function StudioView() {
                     interactive
                     ariaLabel={`Partitura en directo de ${item.name}`}
                     onMeasureClick={handleMeasureClick}
+                    onMeasureRange={handleMeasureRange}
                     onBackgroundClick={(info) => studio.seek(info.beat)}
                   />
                 </div>

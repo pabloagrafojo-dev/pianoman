@@ -29,6 +29,7 @@ import {
   Plus,
   Redo2,
   RotateCcw,
+  Repeat2,
   Scissors,
   SlidersHorizontal,
   Trash2,
@@ -828,6 +829,15 @@ export function ScoreView() {
     }
   };
 
+  const handleMeasureRange = (fromBar: number, toBar: number) => {
+    const a = clamp(Math.min(fromBar, toBar), 1, measureCount);
+    const b = clamp(Math.max(fromBar, toBar), a, measureCount);
+    if (a === safeStartBar && b === safeEndBar) return;
+    setSelStartBar(a);
+    setSelEndBar(b);
+    void dispatch({ type: 'ui.set', patch: { loopStartBar: a, loopEndBar: b } });
+  };
+
   const handleSheetNote = (noteId: string) => {
     if (tool === 'erase') {
       void deleteNoteById(noteId);
@@ -1070,6 +1080,7 @@ export function ScoreView() {
                         interactive
                         ariaLabel={`Página izquierda de ${song.title}`}
                         onMeasureClick={handleMeasureClick}
+                        onMeasureRange={handleMeasureRange}
                         onNotePointerDown={(noteId, event) => {
                           event.preventDefault();
                           handleSheetNote(noteId);
@@ -1116,6 +1127,7 @@ export function ScoreView() {
                         interactive
                         ariaLabel={`Página derecha de ${song.title}`}
                         onMeasureClick={handleMeasureClick}
+                        onMeasureRange={handleMeasureRange}
                         onNotePointerDown={(noteId, event) => {
                           event.preventDefault();
                           handleSheetNote(noteId);
@@ -1200,6 +1212,7 @@ export function ScoreView() {
                             interactive={isCurrent}
                             ariaLabel={`Partitura editable de ${item.name}`}
                             onMeasureClick={handleMeasureClick}
+                        onMeasureRange={handleMeasureRange}
                             onNotePointerDown={(noteId, event) => {
                               event.preventDefault();
                               handleSheetNote(noteId);
@@ -1382,6 +1395,17 @@ export function ScoreView() {
                   <RotateCcw size={13} /> Corregir
                 </button>
               </div>
+
+              <button
+                type="button"
+                className={`btn btn-sm btn-block ${workspace.ui.loopEnabled ? 'btn-primary' : 'btn-secondary'}`}
+                aria-pressed={workspace.ui.loopEnabled}
+                onClick={() => void studio.toggleLoop()}
+                title="Repetir el trozo seleccionado una y otra vez mientras tocas o corriges"
+                data-testid="score-loop-range"
+              >
+                <Repeat2 size={13} /> {workspace.ui.loopEnabled ? `Bucle activo · comp. ${safeStartBar}–${safeEndBar}` : 'Repetir este trozo en bucle'}
+              </button>
 
               <label className="side-check-row">
                 <input type="checkbox" checked={punchReplace} onChange={(e) => setPunchReplace(e.target.checked)} />
@@ -1619,5 +1643,5 @@ export function ScoreView() {
 }
 
 function labelForTool(tool: ScoreTool): string {
-  return tool === 'pencil' ? 'Lápiz · clic en pentagrama para escribir' : tool === 'erase' ? 'Borrador · clic en nota para borrar' : 'Selección · clic en nº de compás para trocear';
+  return tool === 'pencil' ? 'Lápiz · clic en pentagrama para escribir' : tool === 'erase' ? 'Borrador · clic en nota para borrar' : 'Selección · arrastra sobre los números de compás para marcar un trozo';
 }

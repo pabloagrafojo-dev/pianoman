@@ -1,8 +1,27 @@
-# PianoMan 1.2.0 · verificación de entrega
+# PianoMan · verificación de entrega
 
-Fecha: 23 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
+Fecha de la verificación 1.2.0: 23 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
 
-## Resumen
+## Verificación 1.3.0 · 26 de diciembre de 2026
+
+| Comprobación | Resultado |
+|---|---|
+| TypeScript estricto | **0 errores** |
+| Pruebas unitarias | **9 archivos · 52/52** |
+| E2E principal | **18/18**, sin errores no controlados |
+| E2E de Orquesta en desarrollo | **7/7** |
+| E2E de Orquesta sobre `release/win-unpacked` | **7/7** |
+| App empaquetada (`scripts/e2e-packaged.mjs`) | **OK**, transporte y MCP activos |
+| Controles, biblioteca y audio MIDI | **8/8** |
+| Interfaz y fluidez | **OK**, frame medio/p95 ~7 ms |
+| Migración, piano SF2 y muestra de audio | **OK** |
+| Build de renderer y proceso principal | **OK** |
+
+La versión 1.3.0 añade la vista Orquesta, la formación de la orquesta por atriles, Solo/Callar/Tutti, Marcar pulso, la selección de trozos en el Guion, la Partitura y el Estudio, y los remates de combo del golpe fuerte. La app empaquetada arrancó con recursos y banco incluidos, reprodujo la demo y respondió por MCP; la prueba de Orquesta empaquetada pasó sus siete casos. Los hashes de los artefactos 1.3.0 están en `artifacts/SHA256SUMS-1.3.0.txt` y en `ESTADO.md`. El instalador NSIS se construyó; no se ejecutó. Límite conocido: la exportación MIDI estándar admite 15 pistas melódicas; una orquesta mayor debe exportarse a WAV/MP3/PDF/JSON.
+
+El resto de este documento conserva la verificación detallada de la versión 1.2.0.
+
+## Resumen (verificación 1.2.0)
 
 | Comprobación | Resultado | Evidencia |
 |---|---|---|

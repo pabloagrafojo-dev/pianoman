@@ -39,6 +39,8 @@ interface SheetViewProps {
   onNotePointerDown?: (noteId: string, event: ReactPointerEvent<SVGGElement>) => void;
   onBackgroundClick?: (info: StaffClickInfo) => void;
   onMeasureClick?: (barNumber: number, shiftKey: boolean) => void;
+  /** Arrastre con el ratón sobre la franja de compases: selecciona de un compás a otro. */
+  onMeasureRange?: (fromBar: number, toBar: number) => void;
 }
 
 function NoteGlyph({
@@ -141,18 +143,27 @@ function NoteGlyph({
   );
 }
 
+/** Compás donde empezó el arrastre de selección (compartido entre las páginas del libro). */
+let measureDragAnchor: number | null = null;
+function clearMeasureDrag(): void {
+  measureDragAnchor = null;
+}
+
 function StaffRowDecor({
   model,
   rowIndex,
   selectedRange,
   dropTargetMode,
   onMeasureClick,
+  onMeasureRange,
 }: {
   model: SheetModel;
   rowIndex: number;
   selectedRange?: { startBar: number; endBar: number } | null;
   dropTargetMode?: 'paste' | 'move' | null;
   onMeasureClick?: (barNumber: number, shiftKey: boolean) => void;
+  /** Arrastre con el ratón sobre la franja de compases: selecciona de un compás a otro. */
+  onMeasureRange?: (fromBar: number, toBar: number) => void;
 }) {
   const row = model.rows[rowIndex];
   const lastMeasure = row.measures[row.measures.length - 1];
@@ -199,6 +210,20 @@ function StaffRowDecor({
       {row.measures.map((measure) => {
         const barNumber = measure.index + 1;
         const inRange = Boolean(selectedRange && barNumber >= selectedRange.startBar && barNumber <= selectedRange.endBar);
+        const dragHandlers =
+          onMeasureRange && !dropTargetMode
+            ? {
+                onPointerDown: (event: ReactPointerEvent<SVGElement>) => {
+                  if (event.button !== 0 || event.shiftKey) return;
+                  measureDragAnchor = barNumber;
+                  window.addEventListener('pointerup', clearMeasureDrag, { once: true });
+                },
+                onPointerEnter: (event: ReactPointerEvent<SVGElement>) => {
+                  if (measureDragAnchor === null || event.buttons !== 1 || barNumber === measureDragAnchor) return;
+                  onMeasureRange(measureDragAnchor, barNumber);
+                },
+              }
+            : {};
         return (
           <g key={measure.index}>
             <line x1={measure.x} x2={measure.x} y1={row.staffTop} y2={row.staffBottom} className="bar-line" />
@@ -214,6 +239,7 @@ function StaffRowDecor({
                 height={20 * z}
                 rx={4 * z}
                 className={`sheet-measure-hit ${dropTargetMode ? 'is-drop-target' : ''} ${inRange ? 'is-in-range' : ''}`}
+                {...dragHandlers}
                 onClick={(event) => {
                   event.stopPropagation();
                   onMeasureClick(barNumber, event.shiftKey);
@@ -224,6 +250,7 @@ function StaffRowDecor({
               x={measure.x + 5 * z}
               y={row.y + 15 * z}
               className={`sheet-measure-number ${onMeasureClick ? 'is-clickable' : ''} ${inRange ? 'is-in-range' : ''} ${dropTargetMode ? 'is-drop-target' : ''}`}
+              {...dragHandlers}
               onClick={
                 onMeasureClick
                   ? (event) => {
@@ -296,6 +323,7 @@ export function SheetView({
   onNotePointerDown,
   onBackgroundClick,
   onMeasureClick,
+  onMeasureRange,
 }: SheetViewProps) {
   const model = useMemo<SheetModel>(
     () =>
@@ -395,6 +423,7 @@ export function SheetView({
               selectedRange={selectedRange}
               dropTargetMode={dropTargetMode}
               onMeasureClick={onMeasureClick}
+              onMeasureRange={onMeasureRange}
             />
             {firstMeasure.isFirstOverall && (
               <>

@@ -76,7 +76,7 @@ interface Context {
   now: string;
 }
 
-const VIEWS: readonly ViewId[] = ['hub', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'];
+const VIEWS: readonly ViewId[] = ['hub', 'orchestra', 'studio', 'score', 'arranger', 'conductor', 'instruments', 'mix'];
 const THEMES: readonly ThemeMode[] = ['light', 'dark', 'system'];
 const ACCENTS: readonly AccentId[] = ['teal', 'cobalt', 'coral', 'violet', 'amber'];
 const QUANTIZES: readonly Quantize[] = ['off', '1/4', '1/8', '1/16', '1/32'];

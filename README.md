@@ -33,7 +33,9 @@ No sé si PianoMan será el DAW que alguien estaba buscando, pero sé para quié
 
 ## Descargar y empezar
 
-La versión actual es **1.2.0**. En [Releases](https://github.com/pabloagrafojo-dev/pianoman/releases/latest) están los dos formatos para **Windows 10/11 x64**:
+La última release publicada es **1.2.0**. El repositorio ya contiene el código de la **1.3.0** (podio del director); sus instaladores están preparados en la carpeta local `release/` y todavía no se han adjuntado a una release de GitHub.
+
+Los instaladores publicados para **Windows 10/11 x64** son:
 
 - **PianoMan-Portable-1.2.0.exe** — no se instala; se abre y ya está.
 - **PianoMan-Setup-1.2.0.exe** — instalador para usuario, con acceso directo.
@@ -65,6 +67,13 @@ Necesita Windows 10 u 11 de 64 bits. Los SoundFonts y el piano principal van inc
 - **97 instrumentos locales**: 25 sintetizadores propios, cuerdas por secciones, vientos, coro SATB con formantes, percusión sinfónica y presets de GeneralUser GS.
 - Importador **SoundFont SF2** propio, sin dependencias nativas, y soporte para muestras de audio como instrumentos cromáticos.
 - Biblioteca organizada por familias, favoritos, taller de sonido y catálogo online para descargar bancos con permiso de uso. 
+
+### Orquesta · novedad 1.3.0
+
+- **Orquesta (podio del director):** escenario por familias (cuerdas, maderas, metales, percusión, coro y teclados, arpa y solistas). Un clic en un atril lo pone «en tus manos»; doble clic abre su partitura. Cada familia y cada atril tienen **Solo** y **Callar**; **Tutti** hace sonar a todos.
+- **Formar tu orquesta:** contadores por atril y formaciones que se suman (cuarteto, orquesta de cuerda, de cámara, filarmónica, coro SATB). Cada atril recibe automáticamente el sonido mejor valorado de la biblioteca, con su sitio en la sala.
+- **Calidad de audio orientativa:** cada sonido muestra un nivel de 1 a 5 (Concierto, Muestreado HQ, Muestreado, Muestra única, Síntesis) y la biblioteca se ordena dentro de cada familia según esa estimación. La valoración es una heurística por origen y metadatos del banco, no un análisis de la señal.
+- **Guion del director:** todas las partes compás a compás; arrastrar sobre los compases marca un trozo, con **Tocar trozo** y **Bucle**. En Partitura y Estudio también se puede seleccionar un trozo arrastrando y repetirlo en bucle.
 
 ### Partitura, bloques y sesión
 
@@ -143,7 +152,7 @@ Notas útiles:
 
 ### Verificación
 
-La versión 1.2.0 se ha comprobado con TypeScript, **48 pruebas unitarias**, **18 comprobaciones E2E** (incluida la interfaz de bloques y el render WAV por MCP), controles de audio/MIDI, migración de datos, catálogo real, build empaquetada, portable y una prueba específica de fluidez. En la prueba de reproducción, el frame medio y el p95 quedan en torno a **7 ms** en Partitura, Bloques y Estudio. La Partitura ocupa **2290 px** de ancho en una ventana de 2560 px, con las dos páginas llenas. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
+La versión 1.3.0 se ha comprobado con TypeScript (0 errores), **52 pruebas unitarias**, **18 comprobaciones E2E** del flujo principal, **7 comprobaciones E2E de Orquesta** (en desarrollo y sobre la build empaquetada), controles de audio/MIDI, migración de datos, audio SF2, muestra de audio, app empaquetada y una prueba específica de fluidez. En la prueba de reproducción, el frame medio y el p95 quedan en torno a **7 ms** en Partitura, Bloques y Estudio. La Partitura ocupa **2290 px** de ancho en una ventana de 2560 px, con las dos páginas llenas. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
 
 ## Licencias y créditos
 
@@ -161,6 +170,7 @@ He puesto especial cuidado en que los bancos incluidos tengan permiso de redistr
 - La interfaz está en **español**. La música y las exportaciones no tienen idioma.
 - La escucha subjetiva y la pulsación física de un Nektar real dependen del usuario. La detección MIDI, el modo Learn y el motor están probados por software y los controles por teclado del PC y ratón.
 - No es un host VST ni un editor de audio destructivo: importa MIDI y audio, pero no transcribe audio a partitura.
+- **MIDI y orquestas grandes:** el formato MIDI estándar admite 15 pistas melódicas. Una orquesta formada con más atriles puede exportarse a WAV, MP3, PDF o JSON, pero la exportación MIDI avisará y pedirá reducir pistas.
 - No es un clon de Logic Pro ni está afiliado a Apple. El editor de bloques es una estación DAW propia inspirada en ese flujo de trabajo.
 
 Gracias por pasar. Si te sirve para volver a sentarte a tocar, ya ha merecido la pena.

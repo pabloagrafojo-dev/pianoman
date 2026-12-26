@@ -1,6 +1,6 @@
 /* Dominio compartido por el proceso principal, el renderer y las pruebas. */
 
-export type ViewId = 'hub' | 'studio' | 'score' | 'arranger' | 'conductor' | 'instruments' | 'mix';
+export type ViewId = 'hub' | 'orchestra' | 'studio' | 'score' | 'arranger' | 'conductor' | 'instruments' | 'mix';
 export type Waveform = 'sine' | 'triangle' | 'sawtooth' | 'square';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type AccentId = 'teal' | 'cobalt' | 'coral' | 'violet' | 'amber';

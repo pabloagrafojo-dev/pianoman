@@ -17,6 +17,8 @@ import { Rail } from './components/Rail';
 import { TopBar } from './components/TopBar';
 import { TransportDock } from './components/TransportDock';
 import { StudioView } from './components/StudioView';
+import { OrchestraView } from './components/OrchestraView';
+import { EnsembleDialog } from './components/EnsembleDialog';
 import { ScoreView } from './components/ScoreView';
 import { ArrangerView } from './components/ArrangerView';
 import { ConductorView } from './components/ConductorView';
@@ -290,6 +292,8 @@ export function App() {
         );
       case 'new-track':
         return <TrackDialog onClose={closeModal} />;
+      case 'ensemble':
+        return <EnsembleDialog focusSection={modal.section} onClose={closeModal} />;
       case 'settings':
         return <SettingsModal initialTab={modal.tab} onClose={closeModal} />;
       case 'catalog':
@@ -322,6 +326,7 @@ export function App() {
               <div className="workspace-column">
                 <TopBar />
                 <main className={`view-scroll${view === 'arranger' ? ' view-scroll--arranger' : ''}`} id="main-content" tabIndex={-1}>
+                  {view === 'orchestra' && <OrchestraView />}
                   {view === 'studio' && <StudioView />}
                   {view === 'score' && <ScoreView />}
                   {view === 'arranger' && <ArrangerView />}
