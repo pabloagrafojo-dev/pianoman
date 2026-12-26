@@ -320,13 +320,25 @@ export function createEnvelopedSampleVoice(
     loopEnd?: number;
     pan?: number;
     detuneCents?: number;
+    /** Filtro paso-bajo dinámico SF2.01 (frecuencia inicial en Hz, Q y envolvente de brillo). */
+    filterFc?: number;
+    filterQ?: number;
+    modEnvToFilterFc?: number;
+    modEnvAttack?: number;
+    modEnvDecay?: number;
+    modEnvSustain?: number;
+    /** Vibrato retardado SF2.01 (profundidad en cents, retardo en s y frecuencia Hz). */
+    vibLfoToPitch?: number;
+    vibLfoDelay?: number;
+    vibLfoFreq?: number;
   },
 ): VoiceHandle {
   const t0 = options.when;
   const bag: CleanupBag = { nodes: [], sources: [] };
   const amp = ctx.createGain();
   amp.gain.value = 0;
-  const attack = Math.max(0.001, options.attack);
+  // Ataque mínimo de 2.5 ms para evitar clics digitales en muestras cortas.
+  const attack = Math.max(0.0025, options.attack);
   const decay = Math.max(0.01, options.decay ?? 0.05);
   const sustain = options.sustain ?? 1;
   amp.gain.setValueAtTime(0, t0);
@@ -342,6 +354,7 @@ export function createEnvelopedSampleVoice(
   } else {
     amp.connect(destination);
   }
+
   const source = ctx.createBufferSource();
   source.buffer = options.buffer;
   const baseRate = clamp(options.playbackRate, 0.01, 32);
@@ -351,7 +364,57 @@ export function createEnvelopedSampleVoice(
     source.loopStart = clamp(options.loopStart, 0, Math.max(0, options.buffer.duration - 0.001));
     source.loopEnd = clamp(options.loopEnd, source.loopStart + 0.001, options.buffer.duration);
   }
-  source.connect(amp);
+
+  // Filtro paso-bajo dinámico SF2.01 (suaviza el sonido "enlatado" en dinámicas medias/suaves).
+  const nyquistGuard = Math.min(18500, ctx.sampleRate * 0.45);
+  const needsFilter =
+    (options.filterFc !== undefined && options.filterFc < nyquistGuard - 200) ||
+    (options.modEnvToFilterFc !== undefined && Math.abs(options.modEnvToFilterFc) > 20) ||
+    (options.filterQ !== undefined && options.filterQ > 0.85);
+
+  if (needsFilter) {
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.Q.value = clamp(options.filterQ ?? 0.72, 0.5, 5.5);
+    const baseFc = clamp(options.filterFc ?? nyquistGuard, 220, nyquistGuard);
+    const modCents = options.modEnvToFilterFc ?? 0;
+    if (Math.abs(modCents) > 20) {
+      const mAtk = Math.max(0.003, options.modEnvAttack ?? 0.01);
+      const mDec = Math.max(0.02, options.modEnvDecay ?? 0.25);
+      const mSus = clamp(options.modEnvSustain ?? 0, 0, 1);
+      const peakFc = clamp(baseFc * 2 ** (modCents / 1200), 220, nyquistGuard);
+      const susFc = clamp(baseFc * 2 ** ((modCents * mSus) / 1200), 220, nyquistGuard);
+      flt.frequency.setValueAtTime(baseFc, t0);
+      flt.frequency.exponentialRampToValueAtTime(peakFc, t0 + mAtk);
+      flt.frequency.setTargetAtTime(susFc, t0 + mAtk, mDec / 3.2);
+    } else {
+      flt.frequency.setValueAtTime(baseFc, t0);
+    }
+    source.connect(flt);
+    flt.connect(amp);
+    bag.nodes.push(flt);
+  } else {
+    source.connect(amp);
+  }
+
+  // Vibrato retardado nativo del SoundFont (trompetas, violines, flautas, coros con vida orgánica).
+  const vibDepth = options.vibLfoToPitch ?? 0;
+  if (Math.abs(vibDepth) >= 1.5 && source.detune) {
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.value = clamp(options.vibLfoFreq ?? 5.2, 0.2, 16);
+    const vibGain = ctx.createGain();
+    const delay = clamp(options.vibLfoDelay ?? 0.25, 0.01, 4);
+    vibGain.gain.setValueAtTime(0, t0);
+    vibGain.gain.setValueAtTime(0, t0 + delay);
+    vibGain.gain.linearRampToValueAtTime(clamp(vibDepth, -120, 120), t0 + delay + 0.32);
+    lfo.connect(vibGain);
+    vibGain.connect(source.detune);
+    lfo.start(t0);
+    bag.sources.push(lfo);
+    bag.nodes.push(vibGain);
+  }
+
   bag.sources.push(source);
   source.start(t0);
 
@@ -376,10 +439,12 @@ export function createEnvelopedSampleVoice(
     amp.gain.setTargetAtTime(0, when, tau);
     const stopAt = when + Math.max(0.035, options.release) + 0.1;
     cleanupBagHandle.schedule(stopAt);
-    try {
-      source.stop(stopAt);
-    } catch {
-      // ya detenida
+    for (const s of bag.sources) {
+      try {
+        s.stop(stopAt);
+      } catch {
+        // ya detenida
+      }
     }
   };
   if (releaseAt !== undefined) doRelease(releaseAt);
@@ -407,10 +472,13 @@ export function createEnvelopedSampleVoice(
         amp.gain.cancelScheduledValues(now);
       }
       amp.gain.setTargetAtTime(0, now, 0.01);
-      try {
-        source.stop(Math.max(now + 0.04, t0 + 0.01));
-      } catch {
-        // ya detenida
+      const stopAt = Math.max(now + 0.04, t0 + 0.01);
+      for (const s of bag.sources) {
+        try {
+          s.stop(stopAt);
+        } catch {
+          // ya detenida
+        }
       }
       if (typeof AudioContext !== 'undefined' && ctx instanceof AudioContext) setTimeout(cleanup, 160);
     },

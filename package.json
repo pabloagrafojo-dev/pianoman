@@ -1,7 +1,7 @@
 {
   "name": "piano-man",
   "productName": "PianoMan",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Estudio MIDI, biblioteca de instrumentos, partituras editables y dirección musical con MCP.",
   "private": true,
   "author": "Pablo · PianoMan",

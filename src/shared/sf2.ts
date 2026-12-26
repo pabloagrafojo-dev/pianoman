@@ -30,6 +30,19 @@ export interface Sf2Zone {
   release: number;
   attenuation: number;
   pan: number;
+  /** Frecuencia de corte paso-bajo inicial SF2.01 en Hz (gen #8). */
+  filterFc: number;
+  /** Resonancia del filtro en dB (gen #9, 0..12 dB aprox). */
+  filterQ: number;
+  /** Modulación de la envolvente sobre el filtro en cents (gen #11). */
+  modEnvToFilterFc: number;
+  modEnvAttack: number;
+  modEnvDecay: number;
+  modEnvSustain: number;
+  /** Vibrato nativo del SoundFont: profundidad en cents (gen #6), retardo en s (#23) y frecuencia Hz (#24). */
+  vibLfoToPitch: number;
+  vibLfoDelay: number;
+  vibLfoFreq: number;
 }
 
 export interface Sf2Sample {
@@ -232,6 +245,10 @@ function timecentsToSeconds(tc: number): number {
   return Math.min(20, Math.max(0.001, 2 ** (tc / 1200)));
 }
 
+function absCentsToHz(cents: number, minHz: number, maxHz: number): number {
+  return clamp(8.176 * 2 ** (cents / 1200), minHz, maxHz);
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -401,6 +418,15 @@ export function parseSf2(data: Uint8Array): Sf2File {
         const attenuationCb = signed(merged, 48, 0);
         const pan = clamp(signed(merged, 17, 0) / 500, -1, 1);
         const loopModeRaw = raw(merged, 54, 0) & 3;
+        const filterFcCents = signed(merged, 8, 13500);
+        const filterQCb = clamp(signed(merged, 9, 0), 0, 960);
+        const modEnvToFilterFc = clamp(signed(merged, 11, 0), -12000, 12000);
+        const modEnvAttack = timecentsToSeconds(signed(merged, 26, -12000));
+        const modEnvDecay = timecentsToSeconds(signed(merged, 28, -12000));
+        const modEnvSustain = clamp(1 - clamp(signed(merged, 29, 0), 0, 1000) / 1000, 0, 1);
+        const vibLfoToPitch = clamp(signed(merged, 6, 0), -1200, 1200);
+        const vibLfoDelay = timecentsToSeconds(signed(merged, 23, -12000));
+        const vibLfoFreq = absCentsToHz(signed(merged, 24, 0), 0.1, 20);
         presetOut.push({
           sampleIndex,
           keyLow,
@@ -423,6 +449,15 @@ export function parseSf2(data: Uint8Array): Sf2File {
           release: timecentsToSeconds(releaseTc),
           attenuation: clamp(10 ** (-Math.abs(attenuationCb) / 200), 0, 1),
           pan,
+          filterFc: absCentsToHz(filterFcCents, 20, 20000),
+          filterQ: clamp(0.707 * 10 ** (filterQCb / 200), 0.5, 5.5),
+          modEnvToFilterFc,
+          modEnvAttack,
+          modEnvDecay,
+          modEnvSustain,
+          vibLfoToPitch,
+          vibLfoDelay,
+          vibLfoFreq,
         });
       }
     }

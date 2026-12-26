@@ -33,7 +33,7 @@ No sé si PianoMan será el DAW que alguien estaba buscando, pero sé para quié
 
 ## Descargar y empezar
 
-La versión actual del repositorio es **1.4.0** (libro de partituras en blanco con `Start` y cuenta de 3, selección por clic+arrastrar, podio del director de orquesta y MCP ampliado a 23 herramientas). Las builds para **Windows 10/11 x64** (`PianoMan-Portable-1.4.0.exe` y `PianoMan-Setup-1.4.0.exe`) se publican en [Releases](https://github.com/pabloagrafojo-dev/pianoman/releases/latest):
+La versión actual del repositorio es **1.4.1** (motor de audio mejorado con filtro dinámico SF2.01, vibrato nativo y sala acústica cálida; libro de partituras en blanco con `Start` y cuenta de 3; podio del director de orquesta y MCP de 23 herramientas). Las builds para **Windows 10/11 x64** (`PianoMan-Portable-1.4.1.exe` y `PianoMan-Setup-1.4.1.exe`) se publican en [Releases](https://github.com/pabloagrafojo-dev/pianoman/releases/latest):
 
 - **PianoMan-Portable-*.exe** — no se instala; se abre y ya está.
 - **PianoMan-Setup-*.exe** — instalador para usuario, con acceso directo.
@@ -58,6 +58,11 @@ Necesita Windows 10 u 11 de 64 bits. Los SoundFonts y el piano principal van inc
 - Grabación con cuantización a 1/4, 1/8, 1/16, 1/32 o sin cuantizar; al soltar la tecla se fija la duración.
 - **Punch-in / retoma por compases** para volver a tocar solo un trozo.
 - Transporte con reproducción, pausa, stop, bucle por compases, metrónomo con acento y volumen general.
+
+### Motor de sonido más natural · mejora 1.4.1
+
+- **Reproductor SF2.01 completo:** lee el filtro paso-bajo (`initialFilterFc`, `initialFilterQ`), la envolvente de filtro (`modEnvToFilterFc`), el **modulador dinámico de velocidad al filtro** (tocar suave cierra armónicos y suena redondo y cálido; tocar fuerte abre el brillo natural del metal, las cuerdas o el piano) y el **vibrato retardado nativo del SoundFont** (`vibLfoToPitch`, `delayVibLFO`, `freqVibLFO`) para que trompetas, vientos, violines y coros respiren en lugar de sonar planos.
+- **Sala acústica realista y master cálido:** respuesta al impulso estéreo con pre-delay (16 ms), reflexiones tempranas asimétricas de madera/auditorio y amortiguación progresiva de agudos; ecualización sutil en el bus Master que suaviza la zona nasal («enlatada» en 3,1 kHz) y refuerza cuerpo cálido en 150 Hz, aplicada por igual en directo, en escuchas previas y en el render offline WAV/MP3.
 
 ### Inteligencia musical
 
@@ -123,7 +128,7 @@ npm run dev                              # Vite + Electron en desarrollo
 npm run build                            # renderer + proceso principal
 npm start                                # ejecutar la app compilada
 npm run typecheck                        # TypeScript estricto
-npm test                                 # 55 pruebas unitarias
+npm test                                 # 56 pruebas unitarias
 npm run build; npm run test:e2e          # 18 comprobaciones E2E
 node scripts/e2e-controls.mjs            # controles, audio, pedal y biblioteca
 node scripts/e2e-orchestra.mjs           # podio del director, orquesta y bucle
@@ -158,7 +163,7 @@ Notas útiles:
 
 ### Verificación
 
-La versión **1.4.0** se ha comprobado con TypeScript (0 errores), **55 pruebas unitarias** (10 archivos), **18 comprobaciones E2E** del flujo principal (incluyendo cuenta atrás `3 · 2 · 1`, copiar/pegar trozos y composición de acordes/cuerdas por MCP con render WAV real), **8 comprobaciones de controles/biblioteca**, **7 comprobaciones E2E de Orquesta**, migración de datos, audio SF2 y fluidez. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
+La versión **1.4.1** se ha comprobado con TypeScript (0 errores), **56 pruebas unitarias** (10 archivos, verificando lectura de filtros y vibrato SF2.01 en el banco real), **18 comprobaciones E2E** del flujo principal (incluyendo cuenta atrás `3 · 2 · 1`, copiar/pegar trozos y composición de acordes/cuerdas por MCP con render WAV real), **8 comprobaciones de controles/biblioteca**, **7 comprobaciones E2E de Orquesta**, migración de datos, audio SF2 y fluidez. El detalle y las evidencias están en [docs/VERIFICACION.md](docs/VERIFICACION.md).
 
 ## Licencias y créditos
 

@@ -74,6 +74,24 @@ describe.runIf(hasBank)('lector SoundFont SF2 (GeneralUser GS)', () => {
     expect(() => parseSf2(notRiff)).toThrow(/SoundFont/);
   });
 
+  it('lee filtros paso-bajo, envolvente y vibrato nativo SF2.01 (p. ej. trompeta y piano)', () => {
+    const trumpet = bank.presets.find((p) => p.bank === 0 && p.program === 56);
+    expect(trumpet).toBeTruthy();
+    const zones = bank.zones[trumpet!.index];
+    expect(zones.length).toBeGreaterThan(0);
+    for (const z of zones) {
+      expect(z.filterFc).toBeGreaterThanOrEqual(20);
+      expect(z.filterFc).toBeLessThanOrEqual(20000);
+      expect(z.filterQ).toBeGreaterThanOrEqual(0.5);
+      expect(z.vibLfoFreq).toBeGreaterThan(0);
+      expect(z.vibLfoDelay).toBeGreaterThan(0);
+    }
+    // Al menos varios presets de GeneralUser GS traen filtro o vibrato SF2 real
+    const allZones = bank.zones.flat();
+    expect(allZones.some((z) => z.filterFc < 15000)).toBe(true);
+    expect(allZones.some((z) => Math.abs(z.vibLfoToPitch) >= 2)).toBe(true);
+  });
+
   it('combina generadores de preset e instrumento: intersección de rangos, no solape', () => {
     const marimba = bank.presets.find((p) => p.bank === 0 && p.program === 12 && /marimba/i.test(p.name));
     expect(marimba).toBeTruthy();

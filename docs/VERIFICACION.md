@@ -1,6 +1,12 @@
 # PianoMan · verificación de entrega
 
-Fecha de la verificación 1.4.0: 26 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
+Fecha de la verificación 1.4.1: 26 de diciembre de 2026 (Europe/Madrid). Entorno: Windows x64, Node.js 26.15.0, Electron 38.2.0, TypeScript 5.9.2, Vite 7.1.3, Vitest 3.2.4, Playwright 1.55.0.
+
+## Verificación 1.4.1 · 26 de diciembre de 2026 (motor de audio natural)
+
+- **Motor SF2.01:** `parseSf2` extrae y aplica `filterFc`, `filterQ`, envolvente de filtro (`modEnvToFilterFc`), respuesta dinámica del filtro a la velocidad MIDI (`-2400 cents` a `pp`) y vibrato retardado nativo (`vibLfoToPitch`, `vibLfoDelay`, `vibLfoFreq`).
+- **Acústica y Master:** nueva IR estéreo (`acoustics.ts`) con pre-delay 16 ms, reflexiones tempranas y amortiguación progresiva de agudos + ecualización tonal cálida de Master (cuerpo 150 Hz, suavizado nasal 3,1 kHz, aire 9,8 kHz y compresor transparente) compartida entre directo, preview y render offline WAV/MP3.
+- **Pruebas 1.4.1:** TypeScript **0 errores**, Vitest **56/56** (incluye test de filtros y vibrato SF2.01 sobre `GeneralUserGSv1.471.sf2`), E2E principal **18/18** y controles/biblioteca **8/8**.
 
 ## Verificación 1.4.0 · 26 de diciembre de 2026
 

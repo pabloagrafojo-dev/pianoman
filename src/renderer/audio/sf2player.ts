@@ -218,6 +218,11 @@ export class Sf2Player {
         const loop = zone.loopMode !== 0 && durFrames > 2;
         const loopStart = loop ? (zone.loopStart - zone.sampleStart) / got.buffer.sampleRate : undefined;
         const loopEnd = loop ? (zone.loopEnd - zone.sampleStart) / got.buffer.sampleRate : undefined;
+        // Modulador estándar SF2.01 (sección 8.4.2): velocidad baja cierra el filtro (-2400 cents)
+        // para lograr dinámicas cálidas en piano, trompeta y guitarras en lugar de brillo plano.
+        const velNorm = clamp(velocity / 127, 0.01, 1);
+        const velFilterCents = -2400 * (1 - velNorm);
+        const dynamicFilterFc = clamp(zone.filterFc * 2 ** (velFilterCents / 1200), 360, 20000);
         const handle = createEnvelopedSampleVoice(ctx, destination, {
           when: options.when,
           duration: options.duration,
@@ -233,6 +238,15 @@ export class Sf2Player {
           loopEnd,
           pan: zone.pan,
           detuneCents: options.detuneCents,
+          filterFc: dynamicFilterFc,
+          filterQ: zone.filterQ,
+          modEnvToFilterFc: zone.modEnvToFilterFc,
+          modEnvAttack: zone.modEnvAttack,
+          modEnvDecay: zone.modEnvDecay,
+          modEnvSustain: zone.modEnvSustain,
+          vibLfoToPitch: zone.vibLfoToPitch,
+          vibLfoDelay: zone.vibLfoDelay,
+          vibLfoFreq: zone.vibLfoFreq,
         });
         handles.push(handle);
       }

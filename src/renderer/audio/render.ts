@@ -6,26 +6,7 @@ import { getFxPreset } from '../../shared/fxLibrary';
 import type { AudioEngine } from './engine';
 import { createSynthVoice } from './synth';
 import { buildFxInsertChain, scheduleSfxHit } from './sfx';
-
-function makeOfflineImpulse(ctx: OfflineAudioContext, time: number): AudioBuffer {
-  const seconds = Math.max(0.2, Math.min(8, time));
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
-  const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-  const predelay = Math.floor(ctx.sampleRate * 0.012);
-  for (let channel = 0; channel < 2; channel++) {
-    const data = buffer.getChannelData(channel);
-    let lp = 0;
-    for (let i = predelay; i < length; i++) {
-      const t = (i - predelay) / (length - predelay);
-      const decay = (1 - t) ** 2.6;
-      const noise = Math.random() * 2 - 1;
-      lp = lp * 0.55 + noise * 0.45;
-      const early = i < predelay + ctx.sampleRate * 0.06 ? 0.4 : 0.15;
-      data[i] = (lp + noise * early) * decay * 0.7;
-    }
-  }
-  return buffer;
-}
+import { buildConcertHallImpulse, buildMasterToneChain } from './acoustics';
 
 function instrumentFor(ws: Workspace, track: SongTrack): Instrument {
   return ws.instruments.find((i) => i.id === track.instrumentId) ?? getBuiltinInstrument('synth.gran-piano')!;
@@ -100,22 +81,15 @@ export async function renderSongOffline(
   const frames = Math.ceil((startOffset + songSeconds + tail + 0.1) * sampleRate);
   const ctx = new OfflineAudioContext(2, frames, sampleRate);
 
-  const masterInput = ctx.createGain();
-  const compressor = ctx.createDynamicsCompressor();
-  compressor.threshold.value = -16;
-  compressor.knee.value = 20;
-  compressor.ratio.value = 3;
-  compressor.attack.value = 0.008;
-  compressor.release.value = 0.22;
   const masterGain = ctx.createGain();
   masterGain.gain.value = clamp(workspace.settings.masterVolume, 0, 1) * 0.86;
-  masterInput.connect(compressor);
-  compressor.connect(masterGain);
+  const masterTone = buildMasterToneChain(ctx, masterGain);
+  const masterInput = masterTone.input;
   masterGain.connect(ctx.destination);
 
   const reverbBus = ctx.createGain();
   const convolver = ctx.createConvolver();
-  convolver.buffer = makeOfflineImpulse(ctx, song.fx.reverbTime);
+  convolver.buffer = buildConcertHallImpulse(ctx, song.fx.reverbTime);
   const reverbReturn = ctx.createGain();
   reverbReturn.gain.value = clamp(song.fx.reverbMix, 0, 1);
   reverbBus.connect(convolver);

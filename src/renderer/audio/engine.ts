@@ -5,6 +5,7 @@ import { getFxPreset } from '../../shared/fxLibrary';
 import { Sf2Player, SamplePlayer } from './sf2player';
 import { createSynthVoice, type VoiceHandle } from './synth';
 import { buildFxInsertChain, scheduleSfxHit } from './sfx';
+import { buildConcertHallImpulse, buildMasterToneChain } from './acoustics';
 
 export interface AudioBridge {
   readSoundFont(ref: { fileName: string; origin: 'bundled' | 'user' }): Promise<Uint8Array>;
@@ -134,17 +135,11 @@ export class AudioEngine {
 
   private buildGlobalGraph(): void {
     const ctx = this.ctx!;
-    this.masterInput = ctx.createGain();
     this.masterGain = ctx.createGain();
     this.masterGain.gain.value = 0.7;
-    this.compressor = ctx.createDynamicsCompressor();
-    this.compressor.threshold.value = -16;
-    this.compressor.knee.value = 20;
-    this.compressor.ratio.value = 3;
-    this.compressor.attack.value = 0.008;
-    this.compressor.release.value = 0.22;
-    this.masterInput.connect(this.compressor);
-    this.compressor.connect(this.masterGain);
+    const masterTone = buildMasterToneChain(ctx, this.masterGain);
+    this.masterInput = masterTone.input;
+    this.compressor = masterTone.compressor;
     this.masterGain.connect(ctx.destination);
 
     this.splitter = ctx.createChannelSplitter(2);
@@ -164,10 +159,6 @@ export class AudioEngine {
     silentL.connect(ctx.destination);
     silentR.connect(ctx.destination);
 
-    this.previewBus = ctx.createGain();
-    this.previewBus.gain.value = 0.76;
-    this.previewBus.connect(this.masterInput);
-
     // Buses de efectos globales (envíos por pista).
     this.reverbBus = ctx.createGain();
     this.convolver = ctx.createConvolver();
@@ -176,6 +167,15 @@ export class AudioEngine {
     this.reverbBus.connect(this.convolver);
     this.convolver.connect(this.reverbReturn);
     this.reverbReturn.connect(this.masterInput);
+
+    // Las escuchas previas de la biblioteca llevan un toque sutil de sala para sonar naturales.
+    this.previewBus = ctx.createGain();
+    this.previewBus.gain.value = 0.78;
+    this.previewBus.connect(this.masterInput);
+    const previewReverbSend = ctx.createGain();
+    previewReverbSend.gain.value = 0.22;
+    this.previewBus.connect(previewReverbSend);
+    previewReverbSend.connect(this.reverbBus);
 
     // Canal dedicado de golpes / efectos SFX.
     this.sfxBus = ctx.createGain();
@@ -406,26 +406,10 @@ export class AudioEngine {
 
   private impulseFor(time: number): AudioBuffer {
     const ctx = this.ctx!;
-    const quantized = Math.max(0.2, Math.min(8, Math.round(time * 10) / 10));
+    const quantized = Math.max(0.25, Math.min(8, Math.round(time * 10) / 10));
     const cached = this.impulseCache.get(quantized);
     if (cached) return cached;
-    const length = Math.max(1, Math.floor(ctx.sampleRate * quantized));
-    const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
-    const predelay = Math.floor(ctx.sampleRate * 0.012);
-    for (let channel = 0; channel < 2; channel++) {
-      const data = buffer.getChannelData(channel);
-      let lp = 0;
-      for (let i = 0; i < length; i++) {
-        if (i < predelay) continue;
-        const t = (i - predelay) / (length - predelay);
-        const decay = (1 - t) ** 2.6;
-        const noise = Math.random() * 2 - 1;
-        lp = lp * 0.55 + noise * 0.45;
-        // Primeras reflexiones discretas + cola difusa.
-        const early = i < predelay + ctx.sampleRate * 0.06 ? 0.4 : 0.15;
-        data[i] = (lp + noise * early) * decay * 0.7;
-      }
-    }
+    const buffer = buildConcertHallImpulse(ctx, quantized);
     this.impulseCache.set(quantized, buffer);
     if (this.impulseCache.size > 24) {
       const oldest = this.impulseCache.keys().next().value;
